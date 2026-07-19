@@ -1,0 +1,39 @@
+{
+  "expo": {
+    "name": "Continental Connect",
+    "slug": "continental-connect",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "continental-connect",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#F3F5F7",
+    "android": {
+      "package": "com.aditya.continentalconnect",
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "output": "static"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "backgroundColor": "#F3F5F7",
+          "imageWidth": 120
+        }
+      ],
+      "expo-sqlite"
+    ],
+    "experiments": {
+      "typedRoutes": true,
+      "reactCompiler": true
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "4a1916f0-ce10-4526-b7ae-90b346e6954f"
+      }
+    }
+  }
+}

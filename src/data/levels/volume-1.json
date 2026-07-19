@@ -1,0 +1,1514 @@
+[
+  {
+    "id": 1,
+    "volume": 1,
+    "title": "First Waters",
+    "subtitle": "3×3 topographic route",
+    "difficulty": "Easy",
+    "terrain": [
+      [
+        4,
+        5,
+        7
+      ],
+      [
+        3,
+        5,
+        7
+      ],
+      [
+        6,
+        6,
+        5
+      ]
+    ],
+    "targets": [
+      {
+        "r": 0,
+        "c": 2
+      },
+      {
+        "r": 1,
+        "c": 2
+      },
+      {
+        "r": 2,
+        "c": 0
+      },
+      {
+        "r": 2,
+        "c": 1
+      }
+    ],
+    "minimumEnergy": 8,
+    "timeLimit": 60,
+    "optimalMoves": [
+      "down",
+      "down",
+      "right",
+      "up",
+      "right",
+      "up"
+    ],
+    "optimalTargetOrder": [
+      {
+        "r": 2,
+        "c": 0
+      },
+      {
+        "r": 2,
+        "c": 1
+      },
+      {
+        "r": 1,
+        "c": 2
+      },
+      {
+        "r": 0,
+        "c": 2
+      }
+    ],
+    "rewardCoins": 40,
+    "generatorSeed": 3051791245
+  },
+  {
+    "id": 2,
+    "volume": 1,
+    "title": "Upstream",
+    "subtitle": "3×3 topographic route",
+    "difficulty": "Easy",
+    "terrain": [
+      [
+        1,
+        2,
+        3
+      ],
+      [
+        2,
+        4,
+        3
+      ],
+      [
+        3,
+        3,
+        2
+      ]
+    ],
+    "targets": [
+      {
+        "r": 0,
+        "c": 2
+      },
+      {
+        "r": 1,
+        "c": 1
+      },
+      {
+        "r": 1,
+        "c": 2
+      },
+      {
+        "r": 2,
+        "c": 0
+      },
+      {
+        "r": 2,
+        "c": 1
+      }
+    ],
+    "minimumEnergy": 9,
+    "timeLimit": 60,
+    "optimalMoves": [
+      "down",
+      "down",
+      "right",
+      "up",
+      "right",
+      "up"
+    ],
+    "optimalTargetOrder": [
+      {
+        "r": 2,
+        "c": 0
+      },
+      {
+        "r": 2,
+        "c": 1
+      },
+      {
+        "r": 1,
+        "c": 1
+      },
+      {
+        "r": 1,
+        "c": 2
+      },
+      {
+        "r": 0,
+        "c": 2
+      }
+    ],
+    "rewardCoins": 45,
+    "generatorSeed": 1013904226
+  },
+  {
+    "id": 3,
+    "volume": 1,
+    "title": "The Target",
+    "subtitle": "4×4 topographic route",
+    "difficulty": "Easy",
+    "terrain": [
+      [
+        1,
+        2,
+        3,
+        4
+      ],
+      [
+        2,
+        3,
+        4,
+        3
+      ],
+      [
+        3,
+        4,
+        5,
+        2
+      ],
+      [
+        4,
+        3,
+        2,
+        1
+      ]
+    ],
+    "targets": [
+      {
+        "r": 0,
+        "c": 3
+      },
+      {
+        "r": 1,
+        "c": 2
+      },
+      {
+        "r": 2,
+        "c": 1
+      },
+      {
+        "r": 2,
+        "c": 2
+      },
+      {
+        "r": 3,
+        "c": 0
+      }
+    ],
+    "minimumEnergy": 15,
+    "timeLimit": 150,
+    "optimalMoves": [
+      "down",
+      "down",
+      "down",
+      "up",
+      "right",
+      "right",
+      "up",
+      "up",
+      "right"
+    ],
+    "optimalTargetOrder": [
+      {
+        "r": 3,
+        "c": 0
+      },
+      {
+        "r": 2,
+        "c": 1
+      },
+      {
+        "r": 2,
+        "c": 2
+      },
+      {
+        "r": 1,
+        "c": 2
+      },
+      {
+        "r": 0,
+        "c": 3
+      }
+    ],
+    "rewardCoins": 50,
+    "generatorSeed": 3668339987
+  },
+  {
+    "id": 4,
+    "volume": 1,
+    "title": "Teal Foothills",
+    "subtitle": "4×4 topographic route",
+    "difficulty": "Easy",
+    "terrain": [
+      [
+        2,
+        4,
+        4,
+        7
+      ],
+      [
+        3,
+        3,
+        4,
+        7
+      ],
+      [
+        4,
+        4,
+        3,
+        6
+      ],
+      [
+        5,
+        5,
+        4,
+        6
+      ]
+    ],
+    "targets": [
+      {
+        "r": 0,
+        "c": 3
+      },
+      {
+        "r": 1,
+        "c": 3
+      },
+      {
+        "r": 3,
+        "c": 0
+      },
+      {
+        "r": 3,
+        "c": 1
+      }
+    ],
+    "minimumEnergy": 12,
+    "timeLimit": 150,
+    "optimalMoves": [
+      "right",
+      "right",
+      "right",
+      "down",
+      "down",
+      "down",
+      "left",
+      "left",
+      "left"
+    ],
+    "optimalTargetOrder": [
+      {
+        "r": 0,
+        "c": 3
+      },
+      {
+        "r": 1,
+        "c": 3
+      },
+      {
+        "r": 3,
+        "c": 1
+      },
+      {
+        "r": 3,
+        "c": 0
+      }
+    ],
+    "rewardCoins": 55,
+    "generatorSeed": 3295817932
+  },
+  {
+    "id": 5,
+    "volume": 1,
+    "title": "Rainshadow",
+    "subtitle": "4×4 topographic route",
+    "difficulty": "Easy",
+    "terrain": [
+      [
+        3,
+        6,
+        8,
+        8
+      ],
+      [
+        4,
+        7,
+        7,
+        6
+      ],
+      [
+        4,
+        5,
+        4,
+        6
+      ],
+      [
+        5,
+        4,
+        4,
+        4
+      ]
+    ],
+    "targets": [
+      {
+        "r": 0,
+        "c": 2
+      },
+      {
+        "r": 0,
+        "c": 3
+      },
+      {
+        "r": 1,
+        "c": 1
+      },
+      {
+        "r": 1,
+        "c": 2
+      },
+      {
+        "r": 2,
+        "c": 1
+      },
+      {
+        "r": 3,
+        "c": 0
+      }
+    ],
+    "minimumEnergy": 12,
+    "timeLimit": 150,
+    "optimalMoves": [
+      "right",
+      "right",
+      "right",
+      "left",
+      "down",
+      "left",
+      "down",
+      "left",
+      "down"
+    ],
+    "optimalTargetOrder": [
+      {
+        "r": 0,
+        "c": 3
+      },
+      {
+        "r": 0,
+        "c": 2
+      },
+      {
+        "r": 1,
+        "c": 2
+      },
+      {
+        "r": 1,
+        "c": 1
+      },
+      {
+        "r": 2,
+        "c": 1
+      },
+      {
+        "r": 3,
+        "c": 0
+      }
+    ],
+    "rewardCoins": 60,
+    "generatorSeed": 784632401
+  },
+  {
+    "id": 6,
+    "volume": 1,
+    "title": "Blue Mesa",
+    "subtitle": "4×4 topographic route",
+    "difficulty": "Gentle",
+    "terrain": [
+      [
+        7,
+        3,
+        4,
+        6
+      ],
+      [
+        5,
+        4,
+        4,
+        6
+      ],
+      [
+        6,
+        4,
+        4,
+        6
+      ],
+      [
+        7,
+        6,
+        6,
+        4
+      ]
+    ],
+    "targets": [
+      {
+        "r": 0,
+        "c": 3
+      },
+      {
+        "r": 1,
+        "c": 3
+      },
+      {
+        "r": 2,
+        "c": 3
+      },
+      {
+        "r": 3,
+        "c": 0
+      },
+      {
+        "r": 3,
+        "c": 1
+      },
+      {
+        "r": 3,
+        "c": 2
+      }
+    ],
+    "minimumEnergy": 12,
+    "timeLimit": 150,
+    "optimalMoves": [
+      "down",
+      "down",
+      "down",
+      "right",
+      "right",
+      "up",
+      "right",
+      "up",
+      "up"
+    ],
+    "optimalTargetOrder": [
+      {
+        "r": 3,
+        "c": 0
+      },
+      {
+        "r": 3,
+        "c": 1
+      },
+      {
+        "r": 3,
+        "c": 2
+      },
+      {
+        "r": 2,
+        "c": 3
+      },
+      {
+        "r": 1,
+        "c": 3
+      },
+      {
+        "r": 0,
+        "c": 3
+      }
+    ],
+    "rewardCoins": 65,
+    "generatorSeed": 2384312095
+  },
+  {
+    "id": 7,
+    "volume": 1,
+    "title": "Quiet Tributary",
+    "subtitle": "5×5 topographic route",
+    "difficulty": "Gentle",
+    "terrain": [
+      [
+        6,
+        6,
+        6,
+        6,
+        7
+      ],
+      [
+        5,
+        4,
+        7,
+        5,
+        6
+      ],
+      [
+        2,
+        4,
+        6,
+        7,
+        6
+      ],
+      [
+        5,
+        3,
+        5,
+        6,
+        7
+      ],
+      [
+        5,
+        4,
+        4,
+        6,
+        7
+      ]
+    ],
+    "targets": [
+      {
+        "r": 0,
+        "c": 4
+      },
+      {
+        "r": 1,
+        "c": 2
+      },
+      {
+        "r": 2,
+        "c": 2
+      },
+      {
+        "r": 2,
+        "c": 3
+      },
+      {
+        "r": 3,
+        "c": 0
+      },
+      {
+        "r": 4,
+        "c": 0
+      }
+    ],
+    "minimumEnergy": 18,
+    "timeLimit": 240,
+    "optimalMoves": [
+      "right",
+      "right",
+      "right",
+      "right",
+      "left",
+      "down",
+      "down",
+      "left",
+      "up",
+      "left",
+      "down",
+      "left",
+      "down",
+      "down"
+    ],
+    "optimalTargetOrder": [
+      {
+        "r": 0,
+        "c": 4
+      },
+      {
+        "r": 2,
+        "c": 3
+      },
+      {
+        "r": 2,
+        "c": 2
+      },
+      {
+        "r": 1,
+        "c": 2
+      },
+      {
+        "r": 3,
+        "c": 0
+      },
+      {
+        "r": 4,
+        "c": 0
+      }
+    ],
+    "rewardCoins": 70,
+    "generatorSeed": 2055517053
+  },
+  {
+    "id": 8,
+    "volume": 1,
+    "title": "Cloud Pass",
+    "subtitle": "5×5 topographic route",
+    "difficulty": "Gentle",
+    "terrain": [
+      [
+        4,
+        5,
+        6,
+        6,
+        7
+      ],
+      [
+        6,
+        6,
+        6,
+        5,
+        7
+      ],
+      [
+        5,
+        6,
+        4,
+        6,
+        6
+      ],
+      [
+        5,
+        5,
+        6,
+        5,
+        4
+      ],
+      [
+        6,
+        7,
+        6,
+        5,
+        4
+      ]
+    ],
+    "targets": [
+      {
+        "r": 0,
+        "c": 4
+      },
+      {
+        "r": 1,
+        "c": 4
+      },
+      {
+        "r": 3,
+        "c": 2
+      },
+      {
+        "r": 4,
+        "c": 0
+      },
+      {
+        "r": 4,
+        "c": 1
+      },
+      {
+        "r": 4,
+        "c": 2
+      }
+    ],
+    "minimumEnergy": 17,
+    "timeLimit": 240,
+    "optimalMoves": [
+      "down",
+      "down",
+      "down",
+      "down",
+      "right",
+      "right",
+      "up",
+      "up",
+      "up",
+      "right",
+      "right",
+      "up"
+    ],
+    "optimalTargetOrder": [
+      {
+        "r": 4,
+        "c": 0
+      },
+      {
+        "r": 4,
+        "c": 1
+      },
+      {
+        "r": 4,
+        "c": 2
+      },
+      {
+        "r": 3,
+        "c": 2
+      },
+      {
+        "r": 1,
+        "c": 4
+      },
+      {
+        "r": 0,
+        "c": 4
+      }
+    ],
+    "rewardCoins": 75,
+    "generatorSeed": 3105955207
+  },
+  {
+    "id": 9,
+    "volume": 1,
+    "title": "Twin Estuaries",
+    "subtitle": "5×5 topographic route",
+    "difficulty": "Gentle",
+    "terrain": [
+      [
+        8,
+        5,
+        5,
+        7,
+        8
+      ],
+      [
+        5,
+        5,
+        4,
+        6,
+        6
+      ],
+      [
+        5,
+        5,
+        3,
+        5,
+        5
+      ],
+      [
+        4,
+        3,
+        3,
+        5,
+        6
+      ],
+      [
+        5,
+        4,
+        4,
+        5,
+        5
+      ]
+    ],
+    "targets": [
+      {
+        "r": 0,
+        "c": 3
+      },
+      {
+        "r": 0,
+        "c": 4
+      },
+      {
+        "r": 4,
+        "c": 0
+      }
+    ],
+    "minimumEnergy": 15,
+    "timeLimit": 240,
+    "optimalMoves": [
+      "right",
+      "right",
+      "right",
+      "right",
+      "left",
+      "left",
+      "left",
+      "down",
+      "left",
+      "down",
+      "down",
+      "down"
+    ],
+    "optimalTargetOrder": [
+      {
+        "r": 0,
+        "c": 4
+      },
+      {
+        "r": 0,
+        "c": 3
+      },
+      {
+        "r": 4,
+        "c": 0
+      }
+    ],
+    "rewardCoins": 80,
+    "generatorSeed": 2505604068
+  },
+  {
+    "id": 10,
+    "volume": 1,
+    "title": "Indigo Steps",
+    "subtitle": "5×5 topographic route",
+    "difficulty": "Gentle",
+    "terrain": [
+      [
+        5,
+        5,
+        5,
+        4,
+        5
+      ],
+      [
+        7,
+        6,
+        5,
+        5,
+        6
+      ],
+      [
+        7,
+        5,
+        5,
+        6,
+        7
+      ],
+      [
+        5,
+        5,
+        4,
+        5,
+        5
+      ],
+      [
+        6,
+        6,
+        5,
+        4,
+        4
+      ]
+    ],
+    "targets": [
+      {
+        "r": 0,
+        "c": 4
+      },
+      {
+        "r": 1,
+        "c": 4
+      },
+      {
+        "r": 2,
+        "c": 3
+      },
+      {
+        "r": 2,
+        "c": 4
+      },
+      {
+        "r": 4,
+        "c": 0
+      },
+      {
+        "r": 4,
+        "c": 1
+      }
+    ],
+    "minimumEnergy": 16,
+    "timeLimit": 240,
+    "optimalMoves": [
+      "down",
+      "down",
+      "down",
+      "down",
+      "right",
+      "up",
+      "up",
+      "right",
+      "right",
+      "right",
+      "up",
+      "up"
+    ],
+    "optimalTargetOrder": [
+      {
+        "r": 4,
+        "c": 0
+      },
+      {
+        "r": 4,
+        "c": 1
+      },
+      {
+        "r": 2,
+        "c": 3
+      },
+      {
+        "r": 2,
+        "c": 4
+      },
+      {
+        "r": 1,
+        "c": 4
+      },
+      {
+        "r": 0,
+        "c": 4
+      }
+    ],
+    "rewardCoins": 85,
+    "generatorSeed": 1919828600
+  },
+  {
+    "id": 11,
+    "volume": 1,
+    "title": "Riverglass",
+    "subtitle": "5×5 topographic route",
+    "difficulty": "Gentle",
+    "terrain": [
+      [
+        5,
+        5,
+        5,
+        5,
+        6
+      ],
+      [
+        5,
+        5,
+        5,
+        6,
+        6
+      ],
+      [
+        4,
+        5,
+        4,
+        5,
+        6
+      ],
+      [
+        6,
+        5,
+        4,
+        4,
+        5
+      ],
+      [
+        8,
+        6,
+        5,
+        5,
+        6
+      ]
+    ],
+    "targets": [
+      {
+        "r": 0,
+        "c": 4
+      },
+      {
+        "r": 1,
+        "c": 3
+      },
+      {
+        "r": 1,
+        "c": 4
+      },
+      {
+        "r": 2,
+        "c": 4
+      },
+      {
+        "r": 4,
+        "c": 0
+      },
+      {
+        "r": 4,
+        "c": 1
+      }
+    ],
+    "minimumEnergy": 17,
+    "timeLimit": 240,
+    "optimalMoves": [
+      "down",
+      "down",
+      "down",
+      "down",
+      "right",
+      "up",
+      "up",
+      "up",
+      "right",
+      "right",
+      "right",
+      "down",
+      "up",
+      "up"
+    ],
+    "optimalTargetOrder": [
+      {
+        "r": 4,
+        "c": 0
+      },
+      {
+        "r": 4,
+        "c": 1
+      },
+      {
+        "r": 1,
+        "c": 3
+      },
+      {
+        "r": 2,
+        "c": 4
+      },
+      {
+        "r": 1,
+        "c": 4
+      },
+      {
+        "r": 0,
+        "c": 4
+      }
+    ],
+    "rewardCoins": 90,
+    "generatorSeed": 3025504765
+  },
+  {
+    "id": 12,
+    "volume": 1,
+    "title": "Pink Ridge",
+    "subtitle": "5×5 topographic route",
+    "difficulty": "Gentle",
+    "terrain": [
+      [
+        5,
+        5,
+        6,
+        6,
+        8
+      ],
+      [
+        6,
+        5,
+        6,
+        5,
+        7
+      ],
+      [
+        5,
+        5,
+        5,
+        4,
+        5
+      ],
+      [
+        7,
+        6,
+        5,
+        4,
+        5
+      ],
+      [
+        8,
+        6,
+        6,
+        5,
+        5
+      ]
+    ],
+    "targets": [
+      {
+        "r": 0,
+        "c": 4
+      },
+      {
+        "r": 3,
+        "c": 0
+      },
+      {
+        "r": 3,
+        "c": 1
+      },
+      {
+        "r": 4,
+        "c": 0
+      },
+      {
+        "r": 4,
+        "c": 1
+      },
+      {
+        "r": 4,
+        "c": 2
+      }
+    ],
+    "minimumEnergy": 18,
+    "timeLimit": 240,
+    "optimalMoves": [
+      "right",
+      "right",
+      "right",
+      "right",
+      "left",
+      "left",
+      "down",
+      "down",
+      "down",
+      "down",
+      "left",
+      "left",
+      "up",
+      "right"
+    ],
+    "optimalTargetOrder": [
+      {
+        "r": 0,
+        "c": 4
+      },
+      {
+        "r": 4,
+        "c": 2
+      },
+      {
+        "r": 4,
+        "c": 1
+      },
+      {
+        "r": 4,
+        "c": 0
+      },
+      {
+        "r": 3,
+        "c": 0
+      },
+      {
+        "r": 3,
+        "c": 1
+      }
+    ],
+    "rewardCoins": 95,
+    "generatorSeed": 3696227779
+  },
+  {
+    "id": 13,
+    "volume": 1,
+    "title": "Open Basin",
+    "subtitle": "5×5 topographic route",
+    "difficulty": "Gentle",
+    "terrain": [
+      [
+        5,
+        4,
+        3,
+        5,
+        6
+      ],
+      [
+        6,
+        4,
+        4,
+        5,
+        5
+      ],
+      [
+        7,
+        5,
+        3,
+        4,
+        3
+      ],
+      [
+        6,
+        4,
+        3,
+        3,
+        4
+      ],
+      [
+        7,
+        6,
+        4,
+        4,
+        5
+      ]
+    ],
+    "targets": [
+      {
+        "r": 0,
+        "c": 3
+      },
+      {
+        "r": 0,
+        "c": 4
+      },
+      {
+        "r": 1,
+        "c": 3
+      },
+      {
+        "r": 1,
+        "c": 4
+      },
+      {
+        "r": 4,
+        "c": 0
+      }
+    ],
+    "minimumEnergy": 17,
+    "timeLimit": 240,
+    "optimalMoves": [
+      "right",
+      "right",
+      "right",
+      "right",
+      "down",
+      "left",
+      "left",
+      "down",
+      "down",
+      "left",
+      "left",
+      "down"
+    ],
+    "optimalTargetOrder": [
+      {
+        "r": 0,
+        "c": 3
+      },
+      {
+        "r": 0,
+        "c": 4
+      },
+      {
+        "r": 1,
+        "c": 4
+      },
+      {
+        "r": 1,
+        "c": 3
+      },
+      {
+        "r": 4,
+        "c": 0
+      }
+    ],
+    "rewardCoins": 100,
+    "generatorSeed": 1415936005
+  },
+  {
+    "id": 14,
+    "volume": 1,
+    "title": "Coastal Crown",
+    "subtitle": "5×5 topographic route",
+    "difficulty": "Gentle",
+    "terrain": [
+      [
+        3,
+        3,
+        5,
+        6,
+        6
+      ],
+      [
+        4,
+        4,
+        5,
+        5,
+        6
+      ],
+      [
+        4,
+        4,
+        5,
+        4,
+        5
+      ],
+      [
+        6,
+        5,
+        6,
+        5,
+        6
+      ],
+      [
+        7,
+        7,
+        5,
+        6,
+        7
+      ]
+    ],
+    "targets": [
+      {
+        "r": 0,
+        "c": 3
+      },
+      {
+        "r": 0,
+        "c": 4
+      },
+      {
+        "r": 1,
+        "c": 4
+      },
+      {
+        "r": 3,
+        "c": 2
+      },
+      {
+        "r": 4,
+        "c": 0
+      },
+      {
+        "r": 4,
+        "c": 1
+      }
+    ],
+    "minimumEnergy": 16,
+    "timeLimit": 240,
+    "optimalMoves": [
+      "right",
+      "right",
+      "right",
+      "right",
+      "down",
+      "left",
+      "left",
+      "down",
+      "down",
+      "left",
+      "down",
+      "left"
+    ],
+    "optimalTargetOrder": [
+      {
+        "r": 0,
+        "c": 3
+      },
+      {
+        "r": 0,
+        "c": 4
+      },
+      {
+        "r": 1,
+        "c": 4
+      },
+      {
+        "r": 3,
+        "c": 2
+      },
+      {
+        "r": 4,
+        "c": 1
+      },
+      {
+        "r": 4,
+        "c": 0
+      }
+    ],
+    "rewardCoins": 105,
+    "generatorSeed": 4009004409
+  },
+  {
+    "id": 15,
+    "volume": 1,
+    "title": "Last Lowland",
+    "subtitle": "5×5 topographic route",
+    "difficulty": "Gentle",
+    "terrain": [
+      [
+        5,
+        5,
+        5,
+        5,
+        6
+      ],
+      [
+        4,
+        4,
+        4,
+        4,
+        5
+      ],
+      [
+        5,
+        5,
+        3,
+        3,
+        4
+      ],
+      [
+        6,
+        4,
+        4,
+        4,
+        5
+      ],
+      [
+        6,
+        5,
+        5,
+        5,
+        6
+      ]
+    ],
+    "targets": [
+      {
+        "r": 0,
+        "c": 4
+      },
+      {
+        "r": 1,
+        "c": 4
+      },
+      {
+        "r": 3,
+        "c": 0
+      },
+      {
+        "r": 4,
+        "c": 0
+      }
+    ],
+    "minimumEnergy": 15,
+    "timeLimit": 240,
+    "optimalMoves": [
+      "right",
+      "right",
+      "right",
+      "right",
+      "down",
+      "left",
+      "left",
+      "left",
+      "left",
+      "down",
+      "down",
+      "down"
+    ],
+    "optimalTargetOrder": [
+      {
+        "r": 0,
+        "c": 4
+      },
+      {
+        "r": 1,
+        "c": 4
+      },
+      {
+        "r": 3,
+        "c": 0
+      },
+      {
+        "r": 4,
+        "c": 0
+      }
+    ],
+    "rewardCoins": 110,
+    "generatorSeed": 2628517973
+  }
+]
