@@ -366,7 +366,7 @@ function ResultModal({ status, level, reward, hearts, onWatchHeartAd, onRestart,
         <View style={styles.resultCard}>
           <View style={[styles.resultIcon, won ? styles.resultWin : styles.resultLost]}>{won ? <Sparkles size={29} color={colors.gold} /> : status === 'time' ? <Clock3 size={28} color={colors.danger} /> : <Zap size={28} color={colors.danger} />}</View>
           <Text style={styles.resultEyebrow}>{won ? 'CONTINENTS CHARTED' : status === 'time' ? 'TIME RAN OUT' : 'ENERGY DEPLETED'}</Text>
-          <Text style={styles.resultTitle}>{won ? (level === 50 ? 'World connected.' : 'Perfect crossing!') : 'The route must be exact.'}</Text>
+          <Text style={styles.resultTitle}>{won ? (level === 50 ? 'World connected.' : 'Perfect crossing!') : 'Energy Drained! Find more optimized route.'}</Text>
           <Text style={styles.resultBody}>{won ? `Level ${level} complete · +${reward} expedition coins` : 'Try again from the Pacific corner. Every unnecessary step spends energy you need later.'}</Text>
           <Pressable accessibilityRole="button" accessibilityLabel={offerAd ? 'Watch ad for one heart' : won ? (level === 50 ? 'View map' : 'Next level') : 'Restart level'} onPress={offerAd ? onWatchHeartAd : won ? onNext : onRestart} style={({ pressed }) => [styles.primaryResult, offerAd && styles.heartAdButton, pressed && styles.pressed]}>
             {offerAd ? <Play size={17} color={colors.white} fill={colors.white} /> : won ? <ArrowRight size={17} color={colors.white} /> : <RotateCcw size={17} color={colors.white} />}
