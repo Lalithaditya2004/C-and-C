@@ -1,4 +1,4 @@
-import { CheckCircle2, Clock3, Footprints, Lightbulb, MapPin, MousePointer2, Target, TrendingDown, TrendingUp } from 'lucide-react-native';
+import { CheckCircle2, Clock3, Coins, Diamond, Footprints, MapPin, MousePointer2, Play, Target, TrendingDown, TrendingUp } from 'lucide-react-native';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { OceanEdgeLabels, TargetPathExample, type TargetPathOrientation } from '@/components/target-path-example';
@@ -56,9 +56,16 @@ export function HowToPlayScreen() {
         <RuleCard Icon={TrendingUp} color={colors.pink} title="UPHILL" value="−2 energy" body="Move to a higher number" />
       </View>
 
-      <View style={styles.tipCard}>
-        <View style={styles.tipIcon}><Lightbulb size={21} color={colors.gold} /></View>
-        <View style={styles.tipCopy}><Text style={styles.tipTitle}>Need a little help?</Text><Text style={styles.tipBody}>Use a hint during a level to reveal the best next move.</Text></View>
+      <GuideSection number="06" title="Choose the right hint" body="Hints live in your field kit. The number on each hint button shows how many are ready." />
+
+      <View style={styles.hintGuideGrid}>
+        <HintGuideCard Icon={Target} tint={colors.gold} title="Continent Survey" body="Reveals the next continent in the optimal visit order. Your marker does not move." />
+        <HintGuideCard Icon={Footprints} tint={colors.purple} title="Trail Step" body="Moves your marker one tile along the perfect route. If you already left that route, it asks you to restart and does not use the hint." />
+      </View>
+
+      <View style={styles.hintSupplyNote}>
+        <View style={styles.hintSupplyIcons}><Play size={15} color={colors.purple} /><Coins size={15} color={colors.coin} /><Diamond size={15} color={colors.diamond} /></View>
+        <View style={styles.tipCopy}><Text style={styles.tipTitle}>Refill hints in Supplies</Text><Text style={styles.tipBody}>Watch an ad for one hint, or buy bundles with coins or diamonds.</Text></View>
       </View>
 
       <View style={styles.missionCard}>
@@ -133,17 +140,21 @@ function RuleCard({ Icon, color, title, value, body }: { Icon: typeof TrendingDo
   return <View style={styles.rule}><Icon size={23} color={color} /><Text style={styles.ruleTitle}>{title}</Text><Text style={styles.ruleValue}>{value}</Text><Text style={styles.ruleBody}>{body}</Text></View>;
 }
 
+function HintGuideCard({ Icon, tint, title, body }: { Icon: typeof Target; tint: string; title: string; body: string }) {
+  return <View style={styles.hintGuideCard}><View style={[styles.hintGuideIcon, { backgroundColor: `${tint}18` }]}><Icon size={22} color={tint} /></View><Text style={styles.hintGuideTitle}>{title}</Text><Text style={styles.hintGuideBody}>{body}</Text></View>;
+}
+
 function MissionLine({ Icon, text }: { Icon: typeof Target; text: string }) {
   return <View style={styles.missionLine}><CheckCircle2 size={20} color={colors.atlantic} /><View style={styles.missionIcon}><Icon size={17} color={colors.purple} /></View><Text style={styles.missionText}>{text}</Text></View>;
 }
 
 const styles = StyleSheet.create({
   content: { paddingHorizontal: 20, paddingTop: 18, paddingBottom: 46, gap: 18, backgroundColor: colors.background },
-  hero: { alignItems: 'center', padding: 23, borderRadius: 29, borderCurve: 'continuous', backgroundColor: '#111827', boxShadow: '0 18px 38px rgba(17,24,39,0.2)' },
-  heroIcon: { width: 58, height: 58, borderRadius: 21, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(245,158,11,0.14)' },
-  eyebrow: { color: '#C4B5FD', fontFamily: fonts.bold, fontSize: 8, letterSpacing: 1.5, paddingTop: 13 },
-  heroTitle: { color: colors.white, fontFamily: fonts.bold, fontSize: 27, letterSpacing: -0.8, textAlign: 'center', paddingTop: 4 },
-  heroBody: { color: '#CBD5E1', fontFamily: fonts.regular, fontSize: 12, lineHeight: 18, textAlign: 'center', maxWidth: 310, paddingTop: 8 },
+  hero: { alignItems: 'center', padding: 23, borderRadius: 29, borderCurve: 'continuous', backgroundColor: '#E9E5FF', boxShadow: '0 14px 32px rgba(76,57,130,0.12)' },
+  heroIcon: { width: 58, height: 58, borderRadius: 21, alignItems: 'center', justifyContent: 'center', backgroundColor: '#FFF7DB' },
+  eyebrow: { color: colors.purple, fontFamily: fonts.bold, fontSize: 8, letterSpacing: 1.5, paddingTop: 13 },
+  heroTitle: { color: colors.ink, fontFamily: fonts.bold, fontSize: 27, letterSpacing: -0.8, textAlign: 'center', paddingTop: 4 },
+  heroBody: { color: colors.muted, fontFamily: fonts.regular, fontSize: 12, lineHeight: 18, textAlign: 'center', maxWidth: 310, paddingTop: 8 },
   section: { flexDirection: 'row', gap: 13, alignItems: 'flex-start', paddingTop: 3 },
   sectionNumber: { color: colors.purple, fontFamily: fonts.bold, fontSize: 10, letterSpacing: 1 },
   sectionCopy: { flex: 1, gap: 4 },
@@ -165,16 +176,16 @@ const styles = StyleSheet.create({
   oceanBoard: { width: 200, height: 200, padding: 12, flexDirection: 'row', flexWrap: 'wrap', gap: 5, borderWidth: 4, borderTopColor: colors.pacific, borderLeftColor: colors.pacific, borderRightColor: colors.atlantic, borderBottomColor: colors.atlantic, borderRadius: 22, backgroundColor: '#DCE2E8' },
   oceanCell: { width: 52, height: 52, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
   oceanNumber: { color: colors.white, fontFamily: fonts.bold, fontSize: 17 },
-  flowPrimer: { gap: 10, padding: 18, borderRadius: 26, borderCurve: 'continuous', backgroundColor: '#111827', boxShadow: '0 12px 28px rgba(17,24,39,0.16)' },
-  flowEyebrow: { color: '#C4B5FD', fontFamily: fonts.bold, fontSize: 7, letterSpacing: 1.3 },
-  flowTitle: { color: colors.white, fontFamily: fonts.bold, fontSize: 18, letterSpacing: -0.3 },
-  flowBody: { color: '#CBD5E1', fontFamily: fonts.regular, fontSize: 10, lineHeight: 15 },
-  flowRoute: { minHeight: 51, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 12, borderRadius: 17, backgroundColor: 'rgba(255,255,255,0.08)' },
+  flowPrimer: { gap: 10, padding: 18, borderRadius: 26, borderCurve: 'continuous', backgroundColor: '#F8F7FF', borderWidth: 1, borderColor: '#E4DEFA', boxShadow: '0 10px 24px rgba(76,57,130,0.08)' },
+  flowEyebrow: { color: colors.purple, fontFamily: fonts.bold, fontSize: 7, letterSpacing: 1.3 },
+  flowTitle: { color: colors.ink, fontFamily: fonts.bold, fontSize: 18, letterSpacing: -0.3 },
+  flowBody: { color: colors.muted, fontFamily: fonts.regular, fontSize: 10, lineHeight: 15 },
+  flowRoute: { minHeight: 51, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 12, borderRadius: 17, backgroundColor: '#ECEAFA' },
   flowOceanDot: { width: 10, height: 10, borderRadius: 5 },
   flowRouteCopy: { flex: 1 },
-  flowRouteLabel: { color: '#94A3B8', fontFamily: fonts.bold, fontSize: 7, letterSpacing: 1 },
-  flowNumbers: { color: colors.white, fontFamily: fonts.bold, fontSize: 15, letterSpacing: 0.3, paddingTop: 2, fontVariant: ['tabular-nums'] },
-  flowNote: { color: '#C4B5FD', fontFamily: fonts.medium, fontSize: 9, lineHeight: 14 },
+  flowRouteLabel: { color: colors.muted, fontFamily: fonts.bold, fontSize: 7, letterSpacing: 1 },
+  flowNumbers: { color: colors.ink, fontFamily: fonts.bold, fontSize: 15, letterSpacing: 0.3, paddingTop: 2, fontVariant: ['tabular-nums'] },
+  flowNote: { color: colors.purple, fontFamily: fonts.medium, fontSize: 9, lineHeight: 14 },
   exampleCard: { alignItems: 'center', gap: 8, padding: 18, borderRadius: 28, borderCurve: 'continuous', backgroundColor: 'rgba(255,255,255,0.86)', borderWidth: 1, borderColor: colors.white, boxShadow: '0 10px 26px rgba(31,41,55,0.08)' },
   exampleEyebrow: { color: colors.purple, fontFamily: fonts.bold, fontSize: 7, letterSpacing: 1.2 },
   exampleTitle: { color: colors.ink, fontFamily: fonts.semiBold, fontSize: 17 },
@@ -193,11 +204,16 @@ const styles = StyleSheet.create({
   ruleTitle: { color: colors.muted, fontFamily: fonts.bold, fontSize: 8, letterSpacing: 0.8, paddingTop: 4 },
   ruleValue: { color: colors.ink, fontFamily: fonts.bold, fontSize: 19 },
   ruleBody: { color: colors.muted, fontFamily: fonts.regular, fontSize: 9, lineHeight: 13 },
-  tipCard: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, borderRadius: 23, backgroundColor: '#FFFBEB' },
-  tipIcon: { width: 43, height: 43, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: '#FEF3C7' },
+  hintGuideGrid: { flexDirection: 'row', gap: 10 },
+  hintGuideCard: { flex: 1, minHeight: 180, padding: 15, borderRadius: 23, borderCurve: 'continuous', backgroundColor: colors.white },
+  hintGuideIcon: { width: 43, height: 43, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
+  hintGuideTitle: { color: colors.ink, fontFamily: fonts.bold, fontSize: 13, paddingTop: 11 },
+  hintGuideBody: { color: colors.muted, fontFamily: fonts.regular, fontSize: 9, lineHeight: 13, paddingTop: 5 },
+  hintSupplyNote: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, borderRadius: 23, backgroundColor: '#EEF2FF' },
+  hintSupplyIcons: { width: 48, height: 48, borderRadius: 17, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', flexWrap: 'wrap', gap: 3, backgroundColor: colors.white },
   tipCopy: { flex: 1 },
-  tipTitle: { color: '#92400E', fontFamily: fonts.semiBold, fontSize: 13 },
-  tipBody: { color: '#A16207', fontFamily: fonts.regular, fontSize: 9, lineHeight: 13, paddingTop: 3 },
+  tipTitle: { color: colors.ink, fontFamily: fonts.semiBold, fontSize: 13 },
+  tipBody: { color: colors.muted, fontFamily: fonts.regular, fontSize: 9, lineHeight: 13, paddingTop: 3 },
   missionCard: { gap: 12, padding: 20, borderRadius: 27, backgroundColor: '#EDE9FE' },
   missionEyebrow: { color: colors.purple, fontFamily: fonts.bold, fontSize: 8, letterSpacing: 1.3 },
   missionLine: { minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 9, paddingHorizontal: 11, borderRadius: 17, backgroundColor: 'rgba(255,255,255,0.68)' },

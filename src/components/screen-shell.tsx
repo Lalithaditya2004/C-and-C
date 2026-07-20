@@ -3,14 +3,18 @@ import { ScrollView, StyleSheet, View, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { colors } from '@/theme';
+import { getTheme } from '@/data/shop-catalog';
+import { useGameState } from '@/state/game-state';
 
 import { TopographyBackground } from './topography-background';
 
 export function ScreenShell({ children, contentStyle }: { children: ReactNode; contentStyle?: ViewStyle }) {
   const insets = useSafeAreaInsets();
+  const { progress } = useGameState();
+  const theme = getTheme(progress.selectedTheme);
   return (
-    <View style={styles.root}>
-      <TopographyBackground />
+    <View style={[styles.root, { backgroundColor: theme.background }]}>
+      <TopographyBackground pacific={theme.pacific} atlantic={theme.atlantic} primary={theme.primary} />
       <ScrollView
         contentInsetAdjustmentBehavior="automatic"
         showsVerticalScrollIndicator={false}

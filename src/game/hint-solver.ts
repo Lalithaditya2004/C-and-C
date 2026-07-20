@@ -3,6 +3,14 @@ import type { Cell, Direction, Level } from './types';
 
 const directions = Object.entries(directionDelta) as [Direction, Cell][];
 
+export function isPerfectRoutePrefix(level: Level, moves: Direction[]): boolean {
+  return moves.every((direction, index) => level.optimalMoves[index] === direction);
+}
+
+export function nextOptimalContinent(level: Level, collected: Set<string>): Cell | null {
+  return level.optimalTargetOrder.find((target) => !collected.has(`${target.r},${target.c}`)) ?? null;
+}
+
 function dijkstra(level: Level, source: Cell) {
   const size = level.terrain.length;
   const total = size * size;

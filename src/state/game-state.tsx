@@ -22,10 +22,17 @@ function loadProgress(): GameProgress {
   try {
     const stored = globalThis.localStorage?.getItem(STORAGE_KEY);
     if (!stored) return defaults;
-    const parsed = JSON.parse(stored) as Partial<GameProgress>;
+    const parsed = JSON.parse(stored) as Partial<GameProgress> & {
+      ownedPalettes?: GameProgress['ownedThemes'];
+      selectedPalette?: GameProgress['selectedTheme'];
+    };
     return {
       ...defaults,
       ...parsed,
+      ownedThemes: parsed.ownedThemes ?? parsed.ownedPalettes ?? defaults.ownedThemes,
+      selectedTheme: parsed.selectedTheme ?? parsed.selectedPalette ?? defaults.selectedTheme,
+      ownedTilePalettes: parsed.ownedTilePalettes ?? defaults.ownedTilePalettes,
+      selectedTilePalette: parsed.selectedTilePalette ?? defaults.selectedTilePalette,
       settings: { ...defaults.settings, ...parsed.settings },
       heartAnchor: typeof parsed.heartAnchor === 'number' ? parsed.heartAnchor : Date.now(),
     };

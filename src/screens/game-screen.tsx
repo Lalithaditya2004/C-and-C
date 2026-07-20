@@ -1,6 +1,7 @@
 import * as Haptics from 'expo-haptics';
+import { useAudioPlayer, type AudioPlayer } from 'expo-audio';
 import { useIsFocused, useLocalSearchParams, useRouter, type Href } from 'expo-router';
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Clock3, Diamond, Heart, HelpCircle, Lightbulb, Play, RotateCcw, Sparkles, Target, X, Zap } from 'lucide-react-native';
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Clock3, Footprints, Heart, HelpCircle, Play, RotateCcw, Sparkles, Target, X, Zap } from 'lucide-react-native';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -9,15 +10,14 @@ import { TerrainBoard } from '@/components/game/terrain-board';
 import { NoticeModal } from '@/components/notice-modal';
 import { TutorialModal } from '@/components/tutorial-modal';
 import { getLevel } from '@/data/levels';
+import { getMarker, getTheme, getTilePalette, hintProducts, type HintKind } from '@/data/shop-catalog';
 import { attemptMove, cellKey } from '@/game/engine';
-import { getOptimalHint } from '@/game/hint-solver';
+import { isPerfectRoutePrefix, nextOptimalContinent } from '@/game/hint-solver';
 import type { Cell, Direction } from '@/game/types';
 import { useGameState } from '@/state/game-state';
 import { colors, fonts } from '@/theme';
 
 type GameStatus = 'playing' | 'won' | 'energy' | 'time';
-
-const markerColors = { graphite: '#1F2937', sun: '#F59E0B', glacier: '#E0F2FE', orchid: '#FCE7F3' } as const;
 
 function startingCollection(targets: Cell[]) {
   const keys = new Set<string>();
@@ -44,20 +44,37 @@ function GameLevel({ levelId }: { levelId: number }) {
   const [status, setStatus] = useState<GameStatus>('playing');
   const [helpVisible, setHelpVisible] = useState(false);
   const [tutorialVisible, setTutorialVisible] = useState(levelId === 1 && !progress.tutorialLevelsSeen.includes(1));
-  const [notice, setNotice] = useState<'diamonds' | 'exit' | null>(null);
-  const [hintedDirection, setHintedDirection] = useState<Direction | null>(null);
+  const [notice, setNotice] = useState<'exit' | 'wrong-path' | null>(null);
+  const [hintOffer, setHintOffer] = useState<HintKind | null>(null);
+  const [revealedContinent, setRevealedContinent] = useState<Cell | null>(null);
+  const [flowCelebration, setFlowCelebration] = useState<{ id: number; cell: Cell } | null>(null);
+  const [boardGestureActive, setBoardGestureActive] = useState(false);
+  const [movesMade, setMovesMade] = useState<Direction[]>([]);
   const consumedLevel = useRef<number | null>(null);
-  const hintTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const finishedRef = useRef(false);
+  const winTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const flowTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const stepPlayer = useAudioPlayer(require('../../assets/sounds/marker-step.wav'));
+  const continentPlayer = useAudioPlayer(require('../../assets/sounds/continent-found.wav'));
+  const blockedPlayer = useAudioPlayer(require('../../assets/sounds/blocked-step.wav'));
+
+  useEffect(() => () => {
+    if (winTimer.current) clearTimeout(winTimer.current);
+    if (flowTimer.current) clearTimeout(flowTimer.current);
+  }, []);
 
   const resetBoard = useCallback(() => {
+    if (winTimer.current) clearTimeout(winTimer.current);
+    if (flowTimer.current) clearTimeout(flowTimer.current);
     finishedRef.current = false;
     setPosition({ r: 0, c: 0 });
     setEnergy(level.minimumEnergy);
     setTimeLeft(level.timeLimit);
     setCollected(startingCollection(level.targets));
     setStatus('playing');
-    setHintedDirection(null);
+    setRevealedContinent(null);
+    setFlowCelebration(null);
+    setMovesMade([]);
   }, [level]);
 
   useEffect(() => {
@@ -71,7 +88,7 @@ function GameLevel({ levelId }: { levelId: number }) {
     }
   }, [dispatch, level, progress.hearts, progress.tutorialLevelsSeen, resetBoard, router]);
 
-  const paused = !isFocused || tutorialVisible || helpVisible || notice !== null || status !== 'playing';
+  const paused = !isFocused || tutorialVisible || helpVisible || notice !== null || hintOffer !== null || status !== 'playing';
 
   useEffect(() => {
     if (paused) return;
@@ -89,15 +106,30 @@ function GameLevel({ levelId }: { levelId: number }) {
     return () => clearInterval(timer);
   }, [paused]);
 
-  useEffect(() => () => {
-    if (hintTimer.current) clearTimeout(hintTimer.current);
+  const replaySound = useCallback(async (player: AudioPlayer) => {
+    try {
+      player.pause();
+      await player.seekTo(0);
+      player.play();
+    } catch {
+      // Audio feedback is optional and should never interrupt gameplay.
+    }
   }, []);
 
   const feedback = useCallback((kind: 'step' | 'target' | 'error') => {
-    if (!progress.settings.haptics || process.env.EXPO_OS !== 'ios') return;
-    if (kind === 'target') void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-    else void Haptics.impactAsync(kind === 'error' ? Haptics.ImpactFeedbackStyle.Heavy : Haptics.ImpactFeedbackStyle.Light);
-  }, [progress.settings.haptics]);
+    if (progress.settings.sound) {
+      const player = kind === 'target' ? continentPlayer : kind === 'error' ? blockedPlayer : stepPlayer;
+      void replaySound(player);
+    }
+    if (!progress.settings.haptics) return;
+    if (process.env.EXPO_OS === 'android') {
+      const androidType = kind === 'target' ? Haptics.AndroidHaptics.Confirm : kind === 'error' ? Haptics.AndroidHaptics.Reject : Haptics.AndroidHaptics.Virtual_Key;
+      void Haptics.performAndroidHapticsAsync(androidType);
+    } else if (process.env.EXPO_OS === 'ios') {
+      if (kind === 'target') void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      else void Haptics.impactAsync(kind === 'error' ? Haptics.ImpactFeedbackStyle.Rigid : Haptics.ImpactFeedbackStyle.Soft);
+    }
+  }, [blockedPlayer, continentPlayer, progress.settings.haptics, progress.settings.sound, replaySound, stepPlayer]);
 
   const move = useCallback((direction: Direction) => {
     if (paused || finishedRef.current) return;
@@ -117,16 +149,22 @@ function GameLevel({ levelId }: { levelId: number }) {
     const nextCollected = new Set(collected);
     const nextKey = cellKey(result.position);
     const foundTarget = level.targets.some((target) => cellKey(target) === nextKey) && !nextCollected.has(nextKey);
-    if (foundTarget) nextCollected.add(nextKey);
+    if (foundTarget) {
+      nextCollected.add(nextKey);
+      if (flowTimer.current) clearTimeout(flowTimer.current);
+      setFlowCelebration({ id: Date.now(), cell: result.position });
+      flowTimer.current = setTimeout(() => setFlowCelebration(null), progress.settings.reduceMotion ? 480 : 1_550);
+    }
     setPosition(result.position);
     setEnergy(nextEnergy);
     setCollected(nextCollected);
-    setHintedDirection(null);
+    setMovesMade((current) => [...current, direction]);
+    if (revealedContinent && cellKey(revealedContinent) === nextKey) setRevealedContinent(null);
     if (nextCollected.size === level.targets.length) {
       finishedRef.current = true;
       feedback('target');
-      setStatus('won');
       dispatch({ type: 'complete-level', level: level.id, reward: level.rewardCoins });
+      winTimer.current = setTimeout(() => setStatus('won'), progress.settings.reduceMotion ? 240 : 1_350);
       return;
     }
     feedback(foundTarget ? 'target' : 'step');
@@ -134,20 +172,35 @@ function GameLevel({ levelId }: { levelId: number }) {
       finishedRef.current = true;
       setStatus('energy');
     }
-  }, [collected, dispatch, energy, feedback, level, paused, position]);
+  }, [collected, dispatch, energy, feedback, level, paused, position, progress.settings.reduceMotion, revealedContinent]);
 
-  const useHint = () => {
+  const useSurveyHint = () => {
     if (paused) return;
-    if (progress.diamonds <= 0) {
-      setNotice('diamonds');
+    if (progress.surveyHints <= 0) {
+      setHintOffer('survey');
       return;
     }
-    const direction = getOptimalHint(level, position, collected);
+    const continent = nextOptimalContinent(level, collected);
+    if (!continent) return;
+    dispatch({ type: 'spend-hint', hint: 'survey' });
+    setRevealedContinent(continent);
+  };
+
+  const useTrailHint = () => {
+    if (paused) return;
+    const onPerfectRoute = isPerfectRoutePrefix(level, movesMade);
+    if (!onPerfectRoute) {
+      setNotice('wrong-path');
+      return;
+    }
+    if (progress.trailHints <= 0) {
+      setHintOffer('trail');
+      return;
+    }
+    const direction = level.optimalMoves[movesMade.length];
     if (!direction) return;
-    dispatch({ type: 'spend-diamond' });
-    setHintedDirection(direction);
-    if (hintTimer.current) clearTimeout(hintTimer.current);
-    hintTimer.current = setTimeout(() => setHintedDirection(null), 4_000);
+    dispatch({ type: 'spend-hint', hint: 'trail' });
+    move(direction);
   };
 
   const restart = () => {
@@ -170,6 +223,12 @@ function GameLevel({ levelId }: { levelId: number }) {
     router.replace('/');
   };
 
+  const watchHintAd = () => {
+    if (!hintOffer) return;
+    dispatch({ type: 'watch-hint-ad', hint: hintOffer });
+    setHintOffer(null);
+  };
+
   const nextLevel = () => {
     if (level.id >= 50) {
       router.replace('/levels');
@@ -182,15 +241,18 @@ function GameLevel({ levelId }: { levelId: number }) {
     router.replace({ pathname: '/game/[level]', params: { level: String(level.id + 1) } });
   };
 
-  const markerColor = markerColors[progress.selectedMarker];
+  const markerColor = getMarker(progress.selectedMarker).color;
+  const theme = getTheme(progress.selectedTheme);
+  const tilePalette = getTilePalette(progress.selectedTilePalette);
   const energyPercent = (energy / level.minimumEnergy) * 100;
   const timeDanger = timeLeft <= 15;
   const timeMinutes = Math.floor(timeLeft / 60);
   const timeDisplay = `${timeMinutes}:${(timeLeft % 60).toString().padStart(2, '0')}`;
 
   return (
-    <View style={styles.root}>
+    <View style={[styles.root, { backgroundColor: theme.background }]}>
       <ScrollView
+        scrollEnabled={!boardGestureActive}
         contentInsetAdjustmentBehavior="automatic"
         showsVerticalScrollIndicator={false}
         contentContainerStyle={[styles.content, { paddingTop: insets.top + 8, paddingBottom: insets.bottom + 18 }]}
@@ -208,19 +270,22 @@ function GameLevel({ levelId }: { levelId: number }) {
         </View>
         <View style={styles.energyTrack}><View style={[styles.energyFill, { width: `${energyPercent}%` }, energy <= 3 && styles.energyDanger]} /></View>
 
-        <TerrainBoard level={level} position={position} collected={collected} markerColor={markerColor} hintedDirection={hintedDirection} onSwipe={move} />
+        <TerrainBoard level={level} position={position} collected={collected} markerColor={markerColor} palette={tilePalette.colors} pacificColor={theme.pacific} atlanticColor={theme.atlantic} revealedContinent={revealedContinent} flowCelebration={flowCelebration} reduceMotion={progress.settings.reduceMotion} onSwipe={move} onGestureActive={setBoardGestureActive} />
 
         <View style={styles.legendRow}>
           <View style={styles.legendPill}><ArrowDown size={13} color={colors.pacific} /><Text style={styles.legendText}>downhill <Text style={styles.legendBold}>−1</Text></Text></View>
           <View style={styles.legendPill}><ArrowUp size={13} color={colors.pink} /><Text style={styles.legendText}>uphill <Text style={styles.legendBold}>−2</Text></Text></View>
         </View>
 
-        {hintedDirection ? <View style={styles.hintBanner}><Sparkles size={15} color={colors.gold} /><Text style={styles.hintBannerText}>Optimal next step: {hintedDirection.toUpperCase()}</Text></View> : null}
+        {revealedContinent ? <View style={styles.hintBanner}><Target size={15} color={colors.gold} /><Text style={styles.hintBannerText}>Gold beacon: next continent in the perfect route</Text></View> : null}
+
+        <View style={styles.hintTools}>
+          <HintButton Icon={Target} title="CONTINENT SURVEY" body="Reveal next continent" count={progress.surveyHints} tint={colors.gold} onPress={useSurveyHint} />
+          <HintButton Icon={Footprints} title="TRAIL STEP" body="Move one perfect tile" count={progress.trailHints} tint={colors.purple} onPress={useTrailHint} />
+        </View>
 
         <View style={styles.controls}>
-          <Pressable accessibilityRole="button" accessibilityLabel="Use one diamond for a hint" onPress={useHint} style={({ pressed }) => [styles.hintButton, pressed && styles.pressed]}>
-            <Lightbulb size={20} color={colors.gold} /><View><Text style={styles.hintTitle}>HINT</Text><Text style={styles.hintCost}>1 <Diamond size={9} color={colors.diamond} /></Text></View>
-          </Pressable>
+          <View style={styles.controlLabel}><Text style={styles.controlLabelText}>MOVE</Text></View>
           <View style={styles.dpad}>
             <DirectionButton direction="up" onPress={move} />
             <View style={styles.dpadRow}><DirectionButton direction="left" onPress={move} /><View style={styles.dpadCenter} /><DirectionButton direction="right" onPress={move} /></View>
@@ -244,17 +309,38 @@ function GameLevel({ levelId }: { levelId: number }) {
         onRequestClose={() => setNotice(null)}
       />
       <NoticeModal
-        visible={notice === 'diamonds'}
-        eyebrow="HINTS NEED DIAMONDS"
-        title="No diamonds yet"
-        body="Complete five rewarded ads in Supplies to earn 5 diamonds. Each exact-route hint costs one."
-        icon={<Diamond size={28} color={colors.diamond} />}
-        iconBackground="#E0F2FE"
-        primary={{ label: 'OPEN SUPPLIES', onPress: () => { setNotice(null); router.push('/shop'); } }}
-        secondary={{ label: 'NOT NOW', onPress: () => setNotice(null) }}
+        visible={notice === 'wrong-path'}
+        eyebrow="TRAIL STEP SAVED"
+        title="Restart to use this hint"
+        body="You have already left the perfect route. Restart the level and use Trail Step before making a different move. Your hint was not deducted."
+        icon={<Footprints size={28} color={colors.purple} />}
+        iconBackground="#EDE9FE"
+        primary={{ label: 'GOT IT', onPress: () => setNotice(null) }}
+        onRequestClose={() => setNotice(null)}
+      />
+      <NoticeModal
+        visible={hintOffer !== null}
+        eyebrow="HINT SUPPLY"
+        title={`${hintOffer ? hintProducts[hintOffer].name : 'Hint'} is empty`}
+        body="Watch one rewarded ad for a hint now, or visit Supplies to buy hint bundles with coins or diamonds."
+        icon={hintOffer === 'trail' ? <Footprints size={28} color={colors.purple} /> : <Target size={28} color={colors.gold} />}
+        iconBackground={hintOffer === 'trail' ? '#EDE9FE' : '#FEF3C7'}
+        primary={{ label: 'WATCH AD · +1 HINT', onPress: watchHintAd }}
+        secondary={{ label: 'OPEN SUPPLIES', onPress: () => { setHintOffer(null); router.push('/shop'); } }}
+        onRequestClose={() => setHintOffer(null)}
       />
       <ResultModal status={status} level={level.id} reward={level.rewardCoins} hearts={progress.hearts} onWatchHeartAd={watchHeartAd} onRestart={restart} onMap={() => router.replace('/levels')} onNext={nextLevel} />
     </View>
+  );
+}
+
+function HintButton({ Icon, title, body, count, tint, onPress }: { Icon: typeof Target; title: string; body: string; count: number; tint: string; onPress: () => void }) {
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={`${title}, ${count} available`} onPress={onPress} style={({ pressed }) => [styles.hintTool, pressed && styles.pressed]}>
+      <View style={[styles.hintToolIcon, { backgroundColor: `${tint}18` }]}><Icon size={19} color={tint} /></View>
+      <View style={styles.hintToolCopy}><Text style={styles.hintToolTitle}>{title}</Text><Text style={styles.hintToolBody}>{body}</Text></View>
+      <View style={[styles.hintCount, { borderColor: `${tint}55` }]}><Text style={[styles.hintCountText, { color: tint }]}>{count}</Text></View>
+    </Pressable>
   );
 }
 
@@ -284,7 +370,7 @@ function ResultModal({ status, level, reward, hearts, onWatchHeartAd, onRestart,
           <Text style={styles.resultBody}>{won ? `Level ${level} complete · +${reward} expedition coins` : 'Try again from the Pacific corner. Every unnecessary step spends energy you need later.'}</Text>
           <Pressable accessibilityRole="button" accessibilityLabel={offerAd ? 'Watch ad for one heart' : won ? (level === 50 ? 'View map' : 'Next level') : 'Restart level'} onPress={offerAd ? onWatchHeartAd : won ? onNext : onRestart} style={({ pressed }) => [styles.primaryResult, offerAd && styles.heartAdButton, pressed && styles.pressed]}>
             {offerAd ? <Play size={17} color={colors.white} fill={colors.white} /> : won ? <ArrowRight size={17} color={colors.white} /> : <RotateCcw size={17} color={colors.white} />}
-            <Text style={styles.primaryResultText}>{offerAd ? 'WATCH AD · +1 HEART' : won ? (level === 50 ? 'VIEW MAP' : 'NEXT LEVEL · 1 HEART') : 'RESTART · 1 HEART'}</Text>
+            <Text style={styles.primaryResultText}>{offerAd ? 'WATCH AD TO GET A HEART' : won ? (level === 50 ? 'VIEW MAP' : 'NEXT LEVEL · 1 HEART') : 'RESTART · 1 HEART'}</Text>
           </Pressable>
           {offerAd ? <Text style={styles.adHelp}>Or wait for the 10-minute heart refill.</Text> : null}
           <Pressable accessibilityRole="button" accessibilityLabel="Return to map" onPress={onMap} style={styles.secondaryResult}><Text style={styles.secondaryResultText}>RETURN TO MAP</Text></Pressable>
@@ -315,10 +401,17 @@ const styles = StyleSheet.create({
   legendBold: { color: colors.ink, fontFamily: fonts.bold },
   hintBanner: { alignSelf: 'center', minHeight: 34, flexDirection: 'row', alignItems: 'center', gap: 7, paddingHorizontal: 13, borderRadius: 17, backgroundColor: '#FFFBEB' },
   hintBannerText: { color: '#B45309', fontFamily: fonts.bold, fontSize: 9, letterSpacing: 0.5 },
-  controls: { minHeight: 115, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 4 },
-  hintButton: { width: 82, height: 60, borderRadius: 21, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, backgroundColor: '#FFFBEB', borderWidth: 1, borderColor: '#FDE68A' },
-  hintTitle: { color: '#B45309', fontFamily: fonts.bold, fontSize: 9, letterSpacing: 1 },
-  hintCost: { color: colors.muted, fontFamily: fonts.semiBold, fontSize: 9, paddingTop: 2 },
+  hintTools: { flexDirection: 'row', gap: 8 },
+  hintTool: { flex: 1, minHeight: 66, paddingHorizontal: 10, flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: 20, borderCurve: 'continuous', backgroundColor: colors.white, borderWidth: 1, borderColor: colors.line },
+  hintToolIcon: { width: 36, height: 36, borderRadius: 13, alignItems: 'center', justifyContent: 'center' },
+  hintToolCopy: { flex: 1 },
+  hintToolTitle: { color: colors.ink, fontFamily: fonts.bold, fontSize: 7, letterSpacing: 0.7 },
+  hintToolBody: { color: colors.muted, fontFamily: fonts.regular, fontSize: 7, lineHeight: 10, paddingTop: 2 },
+  hintCount: { minWidth: 25, height: 25, paddingHorizontal: 5, borderRadius: 13, alignItems: 'center', justifyContent: 'center', borderWidth: 1.5 },
+  hintCountText: { fontFamily: fonts.bold, fontSize: 9, fontVariant: ['tabular-nums'] },
+  controls: { minHeight: 106, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 4 },
+  controlLabel: { width: 82, alignItems: 'center' },
+  controlLabelText: { color: colors.muted, fontFamily: fonts.bold, fontSize: 8, letterSpacing: 1.2 },
   dpad: { width: 112, alignItems: 'center', gap: 3 },
   dpadRow: { flexDirection: 'row', gap: 3 },
   dpadCenter: { width: 34, height: 34 },

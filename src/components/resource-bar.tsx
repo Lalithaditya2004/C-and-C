@@ -3,12 +3,16 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { LivesModal } from '@/components/lives-modal';
+import { CoinsModal } from '@/components/coins-modal';
+import { DiamondsModal } from '@/components/diamonds-modal';
 import { useGameState } from '@/state/game-state';
 import { colors, fonts } from '@/theme';
 
 export function ResourceBar() {
   const { progress } = useGameState();
   const [livesVisible, setLivesVisible] = useState(false);
+  const [coinsVisible, setCoinsVisible] = useState(false);
+  const [diamondsVisible, setDiamondsVisible] = useState(false);
   return (
     <>
       <View style={styles.row} accessibilityLabel="Player resources">
@@ -16,16 +20,18 @@ export function ResourceBar() {
           <Heart size={15} color={colors.heart} fill={colors.heart} strokeWidth={2.4} />
           <Text style={styles.value}>{progress.hearts}/10</Text>
         </Pressable>
-        <View style={styles.pill}>
+        <Pressable accessibilityRole="button" accessibilityLabel={`${progress.coins} coins. Open coin information.`} onPress={() => setCoinsVisible(true)} style={({ pressed }) => [styles.pill, pressed && styles.pressed]}>
           <Coins size={15} color={colors.coin} strokeWidth={2.4} />
           <Text style={styles.value}>{progress.coins.toLocaleString()}</Text>
-        </View>
-        <View style={styles.pill}>
+        </Pressable>
+        <Pressable accessibilityRole="button" accessibilityLabel={`${progress.diamonds} diamonds. Open diamond information.`} onPress={() => setDiamondsVisible(true)} style={({ pressed }) => [styles.pill, pressed && styles.pressed]}>
           <Diamond size={15} color={colors.diamond} strokeWidth={2.4} />
           <Text style={styles.value}>{progress.diamonds.toLocaleString()}</Text>
-        </View>
+        </Pressable>
       </View>
       <LivesModal visible={livesVisible} onClose={() => setLivesVisible(false)} />
+      <CoinsModal visible={coinsVisible} onClose={() => setCoinsVisible(false)} />
+      <DiamondsModal visible={diamondsVisible} onClose={() => setDiamondsVisible(false)} />
     </>
   );
 }

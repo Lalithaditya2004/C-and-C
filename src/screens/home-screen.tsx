@@ -7,6 +7,7 @@ import { MiniTerrain } from '@/components/mini-terrain';
 import { ResourceBar } from '@/components/resource-bar';
 import { ScreenShell } from '@/components/screen-shell';
 import { getLevel } from '@/data/levels';
+import { getTheme } from '@/data/shop-catalog';
 import { useGameState } from '@/state/game-state';
 import { colors, fonts } from '@/theme';
 
@@ -14,6 +15,7 @@ export function HomeScreen() {
   const router = useRouter();
   const { progress, nextLevel } = useGameState();
   const level = getLevel(nextLevel);
+  const theme = getTheme(progress.selectedTheme);
   const completed = progress.completedLevels.length;
 
   const continueGame = () => {
@@ -41,7 +43,7 @@ export function HomeScreen() {
       </View>
 
       <LinearGradient
-        colors={['#111827', '#25304A', '#312E81']}
+        colors={[...theme.hero]}
         start={{ x: 0.1, y: 0 }}
         end={{ x: 1, y: 1 }}
         style={styles.hero}
@@ -113,13 +115,13 @@ const styles = StyleSheet.create({
   guideText: { color: colors.purple, fontFamily: fonts.bold, fontSize: 7, letterSpacing: 1 },
   hero: { minHeight: 382, borderRadius: 32, borderCurve: 'continuous', padding: 22, overflow: 'hidden', boxShadow: '0 20px 44px rgba(17,24,39,0.25)' },
   heroCopy: { zIndex: 2, gap: 8, maxWidth: 230 },
-  livePill: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 7, paddingHorizontal: 9, height: 24, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.1)' },
+  livePill: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 7, paddingHorizontal: 9, height: 24, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.68)' },
   liveDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: colors.atlantic },
-  liveText: { color: '#C7D2FE', fontFamily: fonts.bold, fontSize: 8, letterSpacing: 1.2 },
-  heroTitle: { color: colors.white, fontFamily: fonts.bold, fontSize: 27, letterSpacing: -0.8 },
-  heroBody: { color: '#CBD5E1', fontFamily: fonts.regular, fontSize: 12, lineHeight: 17 },
+  liveText: { color: colors.purple, fontFamily: fonts.bold, fontSize: 8, letterSpacing: 1.2 },
+  heroTitle: { color: colors.ink, fontFamily: fonts.bold, fontSize: 27, letterSpacing: -0.8 },
+  heroBody: { color: colors.muted, fontFamily: fonts.regular, fontSize: 12, lineHeight: 17 },
   heroStats: { flexDirection: 'row', gap: 12, paddingTop: 3 },
-  heroStat: { color: '#94A3B8', fontFamily: fonts.bold, fontSize: 7, letterSpacing: 0.8 },
+  heroStat: { color: '#64748B', fontFamily: fonts.bold, fontSize: 7, letterSpacing: 0.8 },
   terrainWrap: { position: 'absolute', right: -7, bottom: -10 },
   continueButton: { minHeight: 78, borderRadius: 25, borderCurve: 'continuous', backgroundColor: colors.white, paddingHorizontal: 19, paddingVertical: 15, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', boxShadow: '0 12px 28px rgba(31,41,55,0.12)' },
   continueEyebrow: { color: colors.purple, fontFamily: fonts.bold, fontSize: 8, letterSpacing: 1.4 },

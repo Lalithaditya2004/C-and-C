@@ -15,10 +15,10 @@ const pages = [
 ] as const;
 
 const validTargetSteps = [
-  'A example of valid continent is in gold circle: continent 6.',
+  'The gold circle shows a possible continent: number 6.',
   '6 → 3 goes downhill to the Pacific.',
   '6 → 2 goes downhill to the Atlantic.',
-  'Any tile from which water can flow downhill to both oceans!',
+  'A continent is valid when water can flow downhill or stay level to both oceans.',
 ];
 
 type TutorialModalProps = {

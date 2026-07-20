@@ -1,13 +1,13 @@
 import { StyleSheet, View } from 'react-native';
 
-export function TopographyBackground() {
+export function TopographyBackground({ pacific = '#0EA5E9', atlantic = '#10B981', primary = '#6366F1' }: { pacific?: string; atlantic?: string; primary?: string }) {
   return (
     <View pointerEvents="none" style={StyleSheet.absoluteFill}>
-      <View style={[styles.ring, styles.one]} />
-      <View style={[styles.ring, styles.two]} />
-      <View style={[styles.ring, styles.three]} />
-      <View style={[styles.orb, styles.blue]} />
-      <View style={[styles.orb, styles.green]} />
+      <View style={[styles.ring, styles.one, { borderColor: `${primary}12` }]} />
+      <View style={[styles.ring, styles.two, { borderColor: `${primary}12` }]} />
+      <View style={[styles.ring, styles.three, { borderColor: `${primary}12` }]} />
+      <View style={[styles.orb, styles.blue, { backgroundColor: pacific }]} />
+      <View style={[styles.orb, styles.green, { backgroundColor: atlantic }]} />
     </View>
   );
 }
@@ -18,6 +18,6 @@ const styles = StyleSheet.create({
   two: { width: 390, height: 390, top: 55, right: -195 },
   three: { width: 510, height: 510, top: -5, right: -255 },
   orb: { position: 'absolute', width: 210, height: 210, borderRadius: 105, opacity: 0.08 },
-  blue: { backgroundColor: '#0EA5E9', top: -120, left: -90 },
-  green: { backgroundColor: '#10B981', bottom: -110, right: -80 },
+  blue: { top: -120, left: -90 },
+  green: { bottom: -110, right: -80 },
 });

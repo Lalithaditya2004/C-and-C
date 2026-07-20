@@ -9,6 +9,8 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "generate:levels": "node scripts/level-generator.mjs",
+    "generate:assets": "node scripts/generate-brand-assets.mjs",
+    "generate:sounds": "node scripts/generate-sound-assets.mjs",
     "typecheck": "tsc --noEmit",
     "lint": "expo lint",
     "test": "vitest run",
@@ -17,6 +19,8 @@
   "dependencies": {
     "@expo-google-fonts/space-grotesk": "^0.4.1",
     "expo": "~57.0.7",
+    "expo-asset": "~57.0.6",
+    "expo-audio": "~57.0.2",
     "expo-constants": "~57.0.6",
     "expo-font": "~57.0.1",
     "expo-haptics": "~57.0.1",
