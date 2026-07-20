@@ -50,5 +50,5 @@ const styles = StyleSheet.create({
   cell: { width: 44, height: 44, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
   number: { color: '#FFFFFF', fontFamily: fonts.bold, fontSize: 17 },
   target: { position: 'absolute', inset: 4, borderWidth: 2, borderColor: '#FBBF24', borderRadius: 8 },
-  marker: { position: 'absolute', width: 38, height: 38, left: 13, top: 13, borderWidth: 3, borderRadius: 11 },
+  marker: { position: 'absolute', width: 38, height: 38, left: 12, top: 12, borderWidth: 3, borderRadius: 11 },
 });
