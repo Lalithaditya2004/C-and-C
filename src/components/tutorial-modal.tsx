@@ -161,7 +161,7 @@ const styles = StyleSheet.create({
   markerBoard: { width: 173, height: 173, padding: 6, flexDirection: 'row', flexWrap: 'wrap', gap: 4, borderRadius: 22, backgroundColor: colors.backgroundDeep },
   markerCell: { width: 29, height: 29, alignItems: 'center', justifyContent: 'center', borderRadius: 7, overflow: 'hidden' },
   markerNumber: { color: colors.white, fontFamily: fonts.bold, fontSize: 11, zIndex: 2 },
-  // foundRing: { position: 'absolute', inset: 3, borderWidth: 2.5, borderColor: colors.gold, borderRadius: 25 },
+  foundRing: { position: 'absolute', inset: 2, borderWidth: 2, borderColor: colors.gold, borderRadius: 8 },
   markerRing: { position: 'absolute', inset: 5, borderWidth: 3, borderColor: colors.ink, borderRadius: 8, zIndex: 4 },
   startPill: { height: 29, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 11, borderRadius: 15, backgroundColor: '#E5E7EB' },
   startText: { color: colors.ink, fontFamily: fonts.bold, fontSize: 7, letterSpacing: 0.8 },

@@ -80,6 +80,7 @@ export function TerrainBoard({ level, position, collected, markerColor, palette,
             const found = targetKeys.has(key) && collected.has(key);
             const revealed = revealedContinent?.r === r && revealedContinent.c === c && !found;
             const hasMarker = position.r === r && position.c === c;
+            const isStartingMarker = hasMarker && r === 0 && c === 0;
             const flowStep = flowSteps.get(key);
             return (
               <View key={key} style={[styles.cell, { width: cellSize, height: cellSize, borderRadius: Math.max(5, cellSize * 0.2), backgroundColor: terrainColor(height, palette) }]}>
@@ -87,7 +88,8 @@ export function TerrainBoard({ level, position, collected, markerColor, palette,
                 {found ? <View style={[styles.found, { borderRadius: Math.max(4, cellSize * 0.16) }]} /> : null}
                 {revealed ? <View style={styles.revealed}><View style={styles.revealDot} /></View> : null}
                 {flowStep !== undefined ? <TileFlowGlow key={`flow-${activeFlow?.id}-${key}`} step={flowStep} reduceMotion={reduceMotion} borderRadius={Math.max(5, cellSize * 0.2)} /> : null}
-                {hasMarker ? <Animated.View key={`${position.r}-${position.c}`} entering={reduceMotion ? ZoomIn.duration(60) : ZoomIn.duration(135).damping(15)} pointerEvents="none" style={[styles.player, { borderRadius: Math.max(5, cellSize * 0.18), borderColor: markerColor }]} /> : null}
+                {isStartingMarker ? <View pointerEvents="none" style={[styles.player, { borderRadius: Math.max(5, cellSize * 0.18), borderColor: markerColor }]} /> : null}
+                {hasMarker && !isStartingMarker ? <Animated.View key={`${position.r}-${position.c}`} entering={reduceMotion ? ZoomIn.duration(60) : ZoomIn.duration(135).damping(15)} pointerEvents="none" style={[styles.player, { borderRadius: Math.max(5, cellSize * 0.18), borderColor: markerColor }]} /> : null}
               </View>
             );
           }))}
