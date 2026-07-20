@@ -6,10 +6,10 @@ import { terrainColor } from '@/game/engine';
 import { colors, fonts } from '@/theme';
 
 const exampleCopy: Record<TargetPathOrientation, { title: string; pacific: string; atlantic: string }> = {
-  'top-bottom': { title: 'Top → bottom', pacific: '6 → 3 reaches Pacific at the top.', atlantic: '6 → 2 reaches Atlantic at the bottom.' },
-  'top-right': { title: 'Top → right', pacific: '6 → 3 reaches Pacific at the top.', atlantic: '6 → 2 reaches Atlantic on the right.' },
-  'left-bottom': { title: 'Left → bottom', pacific: '6 → 3 reaches Pacific on the left.', atlantic: '6 → 2 reaches Atlantic at the bottom.' },
-  'left-right': { title: 'Left → right', pacific: '6 → 3 reaches Pacific on the left.', atlantic: '6 → 2 reaches Atlantic on the right.' },
+  'top-bottom': { title: 'Blue top → green bottom', pacific: '7 → 7 → 4 reaches the blue top side.', atlantic: '7 → 5 → 3 reaches the green bottom side.' },
+  'top-right': { title: 'Blue top → green right', pacific: '7 → 7 → 4 reaches the blue top side.', atlantic: '7 → 5 → 3 reaches the green right side.' },
+  'left-bottom': { title: 'Blue left → green bottom', pacific: '7 → 6 → 4 reaches the blue left side.', atlantic: '7 → 5 → 3 reaches the green bottom side.' },
+  'left-right': { title: 'Blue left → green right', pacific: '7 → 6 → 4 reaches the blue left side.', atlantic: '7 → 5 → 3 reaches the green right side.' },
 };
 
 export function HowToPlayScreen() {
@@ -30,11 +30,11 @@ export function HowToPlayScreen() {
         <BasicItem Icon={Target} color={colors.gold} title="Continent" body="A gold circle marks a continent you need to visit. Its height number stays visible inside the circle." visual={<TargetVisual />} />
       </View>
 
-      <GuideSection number="02" title="Know the ocean edges" body="Pacific touches the top and left edges. Atlantic touches the bottom and right edges. The labels below are placed directly beside each edge." />
+      <GuideSection number="02" title="Know the colored sides" body="Blue marks the top and left sides. Green marks the bottom and right sides. These colors are the destinations your number paths must reach." />
 
       <View style={styles.edgeCard}><OceanBoard /></View>
 
-      <GuideSection number="03" title="What makes a continent valid?" body="Imagine water starting on the continent. Water may move to a lower number or across terrain with the same number. If it can reach one Pacific edge and one Atlantic edge, the continent is valid." />
+      <GuideSection number="03" title="What makes a continent valid?" body="Start at the continent and follow neighboring tiles. If one same-or-smaller number path reaches blue and another reaches green, the continent is valid." />
 
       <FlowPrimer />
 
@@ -91,7 +91,7 @@ function OceanBoard() {
   return (
     <View style={styles.oceanScale}>
       <OceanEdgeLabels>
-        <View style={styles.oceanBoard}>{[1, 2, 3, 2, 5, 4, 4, 6, 2].map((number, index) => <View key={index} style={[styles.oceanCell, { backgroundColor: terrainColor(number) }]}><Text style={styles.oceanNumber}>{number}</Text></View>)}</View>
+        <View style={styles.oceanBoard}>{[5, 5, 4, 6, 8, 6, 6, 7, 5, 7, 4, 6, 7, 5, 3, 6, 5, 5, 4, 4, 8, 6, 3, 4, 5].map((number, index) => <View key={index} style={[styles.oceanCell, { backgroundColor: terrainColor(number) }]}><Text style={styles.oceanNumber}>{number}</Text></View>)}</View>
       </OceanEdgeLabels>
     </View>
   );
@@ -109,23 +109,23 @@ function FlowPrimer() {
   return (
     <View style={styles.flowPrimer}>
       <Text style={styles.flowEyebrow}>READ A WATER PATH</Text>
-      <Text style={styles.flowTitle}>Numbers may go down or stay the same.</Text>
-      <Text style={styles.flowBody}>For a continent at height 7, these are valid flowing paths:</Text>
+      <Text style={styles.flowTitle}>Follow a same-or-smaller sequence.</Text>
+      <Text style={styles.flowBody}>Start at the gold continent. Each next tile toward a colored side must have the same number or a smaller number:</Text>
       <View style={styles.flowRoute}>
         <View style={[styles.flowOceanDot, { backgroundColor: colors.pacific }]} />
-        <View style={styles.flowRouteCopy}><Text style={styles.flowRouteLabel}>TO PACIFIC</Text><Text style={styles.flowNumbers}>7 → 7 → 5 → 3 → 2</Text></View>
+        <View style={styles.flowRouteCopy}><Text style={styles.flowRouteLabel}>TO A BLUE SIDE</Text><Text style={styles.flowNumbers}>7 → 7 → 5 → 3 → 2</Text></View>
       </View>
       <View style={styles.flowRoute}>
         <View style={[styles.flowOceanDot, { backgroundColor: colors.atlantic }]} />
-        <View style={styles.flowRouteCopy}><Text style={styles.flowRouteLabel}>TO ATLANTIC</Text><Text style={styles.flowNumbers}>7 → 6 → 4 → 4 → 1</Text></View>
+        <View style={styles.flowRouteCopy}><Text style={styles.flowRouteLabel}>TO A GREEN SIDE</Text><Text style={styles.flowNumbers}>7 → 6 → 4 → 4 → 1</Text></View>
       </View>
-      <Text style={styles.flowNote}>The repeated 7 and 4 are allowed because water can cross same-level terrain. No number rises, so both paths flow correctly.</Text>
+      <Text style={styles.flowNote}>Easy check: from gold to the colored side, numbers never rise. If you read backward from the side, they rise or stay the same—like stairs leading up to the continent.</Text>
     </View>
   );
 }
 
 function ExampleCard({ title, orientation, pacific, atlantic }: { title: string; orientation: TargetPathOrientation; pacific: string; atlantic: string }) {
-  const steps = ['Start at the gold continent: number 6.', pacific, atlantic, 'Both paths flow downhill, so continent 6 is valid.'];
+  const steps = ['Start at the gold continent: number 7.', pacific, atlantic, 'Both sequences stay the same or get smaller, so continent 7 is valid.'];
   return (
     <View style={styles.exampleCard}>
       <Text style={styles.exampleEyebrow}>VALID CONTINENT EXAMPLE</Text>
@@ -173,9 +173,9 @@ const styles = StyleSheet.create({
   targetCircle: { position: 'absolute', width: 40, height: 40, borderRadius: 20, borderWidth: 4, borderColor: colors.gold },
   edgeCard: { minHeight: 250, alignItems: 'center', justifyContent: 'center', borderRadius: 28, backgroundColor: 'rgba(255,255,255,0.72)' },
   oceanScale: { transform: [{ scale: 0.94 }] },
-  oceanBoard: { width: 200, height: 200, padding: 12, flexDirection: 'row', flexWrap: 'wrap', gap: 5, borderWidth: 4, borderTopColor: colors.pacific, borderLeftColor: colors.pacific, borderRightColor: colors.atlantic, borderBottomColor: colors.atlantic, borderRadius: 22, backgroundColor: '#DCE2E8' },
-  oceanCell: { width: 52, height: 52, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
-  oceanNumber: { color: colors.white, fontFamily: fonts.bold, fontSize: 17 },
+  oceanBoard: { width: 200, height: 200, padding: 6, flexDirection: 'row', flexWrap: 'wrap', gap: 4, borderWidth: 4, borderTopColor: colors.pacific, borderLeftColor: colors.pacific, borderRightColor: colors.atlantic, borderBottomColor: colors.atlantic, borderRadius: 22, backgroundColor: '#DCE2E8' },
+  oceanCell: { width: 32, height: 32, borderRadius: 7, alignItems: 'center', justifyContent: 'center' },
+  oceanNumber: { color: colors.white, fontFamily: fonts.bold, fontSize: 12 },
   flowPrimer: { gap: 10, padding: 18, borderRadius: 26, borderCurve: 'continuous', backgroundColor: '#F8F7FF', borderWidth: 1, borderColor: '#E4DEFA', boxShadow: '0 10px 24px rgba(76,57,130,0.08)' },
   flowEyebrow: { color: colors.purple, fontFamily: fonts.bold, fontSize: 7, letterSpacing: 1.3 },
   flowTitle: { color: colors.ink, fontFamily: fonts.bold, fontSize: 18, letterSpacing: -0.3 },

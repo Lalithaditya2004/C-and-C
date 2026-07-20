@@ -10,36 +10,36 @@ type Point = { x: number; y: number };
 type Edge = 'top' | 'left' | 'right' | 'bottom';
 
 const CENTER: Point = { x: 98, y: 98 };
-const CELL_CENTERS = [38, 98, 158];
+const CELL_CENTERS = [26, 62, 98, 134, 170];
 const BOARD_NEAR = 4;
 const BOARD_FAR = 196;
-const ROUTE_RADIUS = 12;
-const TARGET_RADIUS = 16;
+const ROUTE_RADIUS = 9;
+const TARGET_RADIUS = 13;
 
 const examples: Record<TargetPathOrientation, {
   terrain: number[][];
-  pacific: { cell: [number, number]; edge: Edge };
-  atlantic: { cell: [number, number]; edge: Edge };
+  pacific: { cells: [number, number][]; edge: Edge };
+  atlantic: { cells: [number, number][]; edge: Edge };
 }> = {
   'top-bottom': {
-    terrain: [[4, 3, 5], [5, 6, 4], [4, 2, 3]],
-    pacific: { cell: [0, 1], edge: 'top' },
-    atlantic: { cell: [2, 1], edge: 'bottom' },
+    terrain: [[5, 5, 4, 6, 8], [6, 6, 7, 5, 7], [4, 6, 7, 5, 3], [6, 5, 5, 4, 4], [8, 6, 3, 4, 5]],
+    pacific: { cells: [[1, 2], [0, 2]], edge: 'top' },
+    atlantic: { cells: [[3, 2], [4, 2]], edge: 'bottom' },
   },
   'top-right': {
-    terrain: [[4, 3, 5], [5, 6, 2], [4, 4, 3]],
-    pacific: { cell: [0, 1], edge: 'top' },
-    atlantic: { cell: [1, 2], edge: 'right' },
+    terrain: [[5, 5, 4, 6, 8], [6, 6, 7, 5, 7], [4, 6, 7, 5, 3], [6, 5, 5, 4, 4], [8, 6, 3, 4, 5]],
+    pacific: { cells: [[1, 2], [0, 2]], edge: 'top' },
+    atlantic: { cells: [[2, 3], [2, 4]], edge: 'right' },
   },
   'left-bottom': {
-    terrain: [[4, 5, 4], [3, 6, 4], [5, 2, 3]],
-    pacific: { cell: [1, 0], edge: 'left' },
-    atlantic: { cell: [2, 1], edge: 'bottom' },
+    terrain: [[5, 5, 4, 6, 8], [6, 6, 7, 5, 7], [4, 6, 7, 5, 3], [6, 5, 5, 4, 4], [8, 6, 3, 4, 5]],
+    pacific: { cells: [[2, 1], [2, 0]], edge: 'left' },
+    atlantic: { cells: [[3, 2], [4, 2]], edge: 'bottom' },
   },
   'left-right': {
-    terrain: [[4, 5, 4], [3, 6, 2], [5, 4, 3]],
-    pacific: { cell: [1, 0], edge: 'left' },
-    atlantic: { cell: [1, 2], edge: 'right' },
+    terrain: [[5, 5, 4, 6, 8], [6, 6, 7, 5, 7], [4, 6, 7, 5, 3], [6, 5, 5, 4, 4], [8, 6, 3, 4, 5]],
+    pacific: { cells: [[2, 1], [2, 0]], edge: 'left' },
+    atlantic: { cells: [[2, 3], [2, 4]], edge: 'right' },
   },
 };
 
@@ -61,17 +61,21 @@ function pointTowards(from: Point, to: Point, distance: number): Point {
   return { x: from.x + (dx / length) * distance, y: from.y + (dy / length) * distance };
 }
 
-function Route({ point, edge, color }: { point: Point; edge: Edge; color: string }) {
-  const ocean = edgePoint(edge, point);
-  const routeToOcean = pointTowards(point, ocean, ROUTE_RADIUS);
-  const routeToTarget = pointTowards(point, CENTER, ROUTE_RADIUS);
-  const targetToRoute = pointTowards(CENTER, point, TARGET_RADIUS);
+function Route({ cells, edge, color }: { cells: [number, number][]; edge: Edge; color: string }) {
+  const points = [CENTER, ...cells.map(cellPoint)];
+  const endpoint = points[points.length - 1];
+  const side = edgePoint(edge, endpoint);
 
   return (
     <>
-      <Line x1={ocean.x} y1={ocean.y} x2={routeToOcean.x} y2={routeToOcean.y} stroke={color} strokeWidth={5} strokeLinecap="round" />
-      <Line x1={routeToTarget.x} y1={routeToTarget.y} x2={targetToRoute.x} y2={targetToRoute.y} stroke={color} strokeWidth={5} strokeLinecap="round" />
-      <Circle cx={point.x} cy={point.y} r={ROUTE_RADIUS} fill="transparent" stroke={colors.ink} strokeWidth={3} />
+      {points.slice(1).map((point, index) => {
+        const previous = points[index];
+        const from = pointTowards(previous, point, index === 0 ? TARGET_RADIUS : ROUTE_RADIUS);
+        const to = pointTowards(point, previous, ROUTE_RADIUS);
+        return <Line key={`${point.x}-${point.y}`} x1={from.x} y1={from.y} x2={to.x} y2={to.y} stroke={color} strokeWidth={4} strokeLinecap="round" />;
+      })}
+      <Line x1={pointTowards(endpoint, side, ROUTE_RADIUS).x} y1={pointTowards(endpoint, side, ROUTE_RADIUS).y} x2={side.x} y2={side.y} stroke={color} strokeWidth={4} strokeLinecap="round" />
+      {points.slice(1).map((point) => <Circle key={`circle-${point.x}-${point.y}`} cx={point.x} cy={point.y} r={ROUTE_RADIUS} fill="transparent" stroke={colors.ink} strokeWidth={2.5} />)}
     </>
   );
 }
@@ -90,9 +94,6 @@ export function OceanEdgeLabels({ children }: { children: React.ReactNode }) {
 
 export function TargetPathExample({ orientation, compact = false }: { orientation: TargetPathOrientation; compact?: boolean }) {
   const example = examples[orientation];
-  const pacificPoint = cellPoint(example.pacific.cell);
-  const atlanticPoint = cellPoint(example.atlantic.cell);
-
   return (
     <View style={[styles.wrap, compact && styles.compactWrap]}>
       <OceanEdgeLabels>
@@ -103,15 +104,15 @@ export function TargetPathExample({ orientation, compact = false }: { orientatio
             </View>
           )))}
           <Svg pointerEvents="none" width={200} height={200} style={styles.paths}>
-            <Route point={pacificPoint} edge={example.pacific.edge} color={colors.pacific} />
-            <Route point={atlanticPoint} edge={example.atlantic.edge} color={colors.atlantic} />
+            <Route cells={example.pacific.cells} edge={example.pacific.edge} color={colors.pacific} />
+            <Route cells={example.atlantic.cells} edge={example.atlantic.edge} color={colors.atlantic} />
             <Circle cx={CENTER.x} cy={CENTER.y} r={TARGET_RADIUS} fill="transparent" stroke={colors.gold} strokeWidth={4} />
           </Svg>
         </View>
       </OceanEdgeLabels>
       <View style={styles.keyRow}>
-        <View style={styles.key}><View style={[styles.keyDot, { backgroundColor: colors.pacific }]} /><Text style={styles.keyText}>path to Pacific</Text></View>
-        <View style={styles.key}><View style={[styles.keyDot, { backgroundColor: colors.atlantic }]} /><Text style={styles.keyText}>path to Atlantic</Text></View>
+        <View style={styles.key}><View style={[styles.keyDot, { backgroundColor: colors.pacific }]} /><Text style={styles.keyText}>path to blue side</Text></View>
+        <View style={styles.key}><View style={[styles.keyDot, { backgroundColor: colors.atlantic }]} /><Text style={styles.keyText}>path to green side</Text></View>
       </View>
     </View>
   );
@@ -122,8 +123,8 @@ const styles = StyleSheet.create({
   compactWrap: { transform: [{ scale: 0.86 }] },
   stage: { width: 268, height: 244, alignItems: 'center', justifyContent: 'center' },
   board: { width: 200, height: 200, padding: 6, flexDirection: 'row', flexWrap: 'wrap', gap: 4, borderWidth: 4, borderTopColor: colors.pacific, borderLeftColor: colors.pacific, borderRightColor: colors.atlantic, borderBottomColor: colors.atlantic, borderRadius: 22, borderCurve: 'continuous', backgroundColor: '#DCE2E8', overflow: 'hidden' },
-  cell: { width: 56, height: 56, borderRadius: 11, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
-  number: { color: colors.white, fontFamily: fonts.bold, fontSize: 18, zIndex: 5 },
+  cell: { width: 32, height: 32, borderRadius: 7, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  number: { color: colors.white, fontFamily: fonts.bold, fontSize: 12, zIndex: 5 },
   // Absolute children are laid out from the board's padded content box on native.
   // Cancel that six-pixel padding so SVG coordinates match the tile coordinates.
   paths: { position: 'absolute', left: -4, top: -3, zIndex: 4 },

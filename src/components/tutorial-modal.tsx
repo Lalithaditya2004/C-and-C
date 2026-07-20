@@ -7,18 +7,19 @@ import { terrainColor } from '@/game/engine';
 import { colors, fonts } from '@/theme';
 
 const pages = [
-  { title: 'Meet the two oceans', body: 'Pacific touches the top and left edges. Atlantic touches the bottom and right edges.', kind: 'oceans' },
-  { title: 'What makes a valid continent?', body: '', kind: 'valid-target' },
-  { title: 'Meet your marker', body: 'The dark outlined square is your marker. It starts on the top-left tile, beside the Pacific. Swipe it onto every valid continent you find.', kind: 'marker' },
-  { title: 'Use energy carefully', body: 'Visit every continent without exhausting your energy. Moving to the same or a lower number costs 1 energy. Moving uphill costs 2.', kind: 'energy' },
+  { title: 'Meet the colored sides', body: 'Blue(PACIFIC) marks the top and left sides. Green(ATLANTIC) marks the bottom and right sides. Here tiles are called continents.', kind: 'oceans' },
+  { title: 'Find a valid continent', body: '', kind: 'valid-target' },
+  { title: 'Ascending Order', body: 'A valid path is a path in which each next number must be the same or smaller.\n Right example: 8 → 7 → 7 → 4 → 2 works.\n Wrong example: 8 → 4 → 6. A jump from 4 to 6 does not.', kind: 'numbers' },
+  { title: 'Meet your marker', body: 'The dark outlined square is your marker. It starts on the top-left tile, beside a blue side. \n\n Using this marker you need to visit every valid continent in the grid.', kind: 'marker' },
+  { title: 'Use energy carefully', body: 'You will have energy in the game. Visit every valid continent without exhausting your energy using your marker. Moving to the same or a lower number costs 1 energy. Moving uphill costs 2.', kind: 'energy' },
   { title: 'Your two-part mission', body: 'These are the only two things you need to remember.', kind: 'mission' },
 ] as const;
 
 const validTargetSteps = [
-  'The gold circle shows a possible continent: number 6.',
-  '6 → 3 goes downhill to the Pacific.',
-  '6 → 2 goes downhill to the Atlantic.',
-  'A continent is valid when water can flow downhill or stay level to both oceans.',
+  'Let gold circle be any tile eg: Number 7 in the center.',
+  'Blue path: 7 → 7 → 4. The sequence goes down (Ascending Order).',
+  'Green path: 7 → 5 → 3. The sequence goes down (Ascending Order).',
+  'It is valid because a there exists 2 ascending order paths that reaches both colors (PACIFIC and ATLANTIC).',
 ];
 
 type TutorialModalProps = {
@@ -105,17 +106,25 @@ function TutorialArt({ kind }: { kind: (typeof pages)[number]['kind'] }) {
     return (
       <View style={styles.art}>
         <View style={styles.oceanDiagram}>
-          <OceanEdgeLabels><View style={styles.oceanBoard}>{[1, 2, 3, 2, 5, 4, 4, 6, 2].map((n, i) => <View key={i} style={[styles.artCell, { backgroundColor: terrainColor(n) }]}><Text style={styles.artNumber}>{n}</Text></View>)}</View></OceanEdgeLabels>
+          <OceanEdgeLabels><View style={styles.oceanBoard}>{[5, 5, 4, 6, 8, 6, 6, 7, 5, 7, 4, 6, 7, 5, 3, 6, 5, 5, 4, 4, 8, 6, 3, 4, 5].map((n, i) => <View key={i} style={[styles.artCell, { backgroundColor: terrainColor(n) }]}><Text style={styles.artNumber}>{n}</Text></View>)}</View></OceanEdgeLabels>
         </View>
+      </View>
+    );
+  }
+  if (kind === 'numbers') {
+    return (
+      <View style={styles.art}>
+        <View style={styles.numberRuleGood}><Text style={styles.numberRuleLabel}>WORKS</Text><Text style={styles.numberRuleSequence}>8 → 7 → 7 → 4 → 2</Text><Text style={styles.numberRuleHelp}>same or smaller each step</Text></View>
+        <View style={styles.numberRuleBad}><Text style={styles.numberRuleLabel}>DOES NOT WORK</Text><Text style={styles.numberRuleSequence}>8 → 4 → 6</Text><Text style={styles.numberRuleHelp}>6 goes back up</Text></View>
       </View>
     );
   }
   if (kind === 'valid-target') return <View style={styles.targetArt}><TargetPathExample orientation="top-bottom" compact /></View>;
   if (kind === 'marker') {
-    const heights = [3, 4, 7, 4, 6, 3, 7, 3, 2];
+    const heights = [3, 4, 7, 5, 6, 4, 6, 5, 4, 7, 6, 7, 5, 3, 4, 7, 5, 4, 3, 2, 6, 4, 3, 2, 1];
     return (
       <View style={styles.art}>
-        <View style={styles.markerBoard}>{heights.map((height, index) => <View key={index} style={[styles.markerCell, { backgroundColor: terrainColor(height) }]}><Text style={styles.markerNumber}>{height}</Text>{[4, 6].includes(index) ? <View style={styles.foundRing} /> : null}{index === 0 ? <View style={styles.markerRing} /> : null}</View>)}</View>
+        <View style={styles.markerBoard}>{heights.map((height, index) => <View key={index} style={[styles.markerCell, { backgroundColor: terrainColor(height) }]}><Text style={styles.markerNumber}>{height}</Text>{[12, 18].includes(index) ? <View style={styles.foundRing} /> : null}{index === 0 ? <View style={styles.markerRing} /> : null}</View>)}</View>
         <View style={styles.startPill}><MapPin size={13} color={colors.ink} /><Text style={styles.startText}>MARKER STARTS TOP-LEFT</Text></View>
       </View>
     );
@@ -141,13 +150,18 @@ const styles = StyleSheet.create({
   art: { height: 218, alignItems: 'center', justifyContent: 'center', gap: 9 },
   targetArt: { height: 218, alignItems: 'center', justifyContent: 'center' },
   oceanDiagram: { transform: [{ scale: 0.82 }] },
-  oceanBoard: { width: 200, height: 200, padding: 12, flexDirection: 'row', flexWrap: 'wrap', gap: 5, borderWidth: 4, borderTopColor: colors.pacific, borderLeftColor: colors.pacific, borderRightColor: colors.atlantic, borderBottomColor: colors.atlantic, borderRadius: 22, backgroundColor: '#DCE2E8' },
-  artCell: { width: 52, height: 52, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
-  artNumber: { color: colors.white, fontFamily: fonts.bold, fontSize: 17 },
-  markerBoard: { width: 172, height: 172, padding: 6, flexDirection: 'row', flexWrap: 'wrap', gap: 4, borderRadius: 22, backgroundColor: colors.backgroundDeep },
-  markerCell: { width: 50, height: 50, alignItems: 'center', justifyContent: 'center', borderRadius: 10, overflow: 'hidden' },
-  markerNumber: { color: colors.white, fontFamily: fonts.bold, fontSize: 16, zIndex: 2 },
-  foundRing: { position: 'absolute', inset: 3, borderWidth: 2.5, borderColor: colors.gold, borderRadius: 25 },
+  oceanBoard: { width: 200, height: 200, padding: 6, flexDirection: 'row', flexWrap: 'wrap', gap: 4, borderWidth: 4, borderTopColor: colors.pacific, borderLeftColor: colors.pacific, borderRightColor: colors.atlantic, borderBottomColor: colors.atlantic, borderRadius: 22, backgroundColor: '#DCE2E8' },
+  artCell: { width: 32, height: 32, borderRadius: 7, alignItems: 'center', justifyContent: 'center' },
+  artNumber: { color: colors.white, fontFamily: fonts.bold, fontSize: 12 },
+  numberRuleGood: { width: '90%', minHeight: 78, padding: 13, borderRadius: 20, backgroundColor: '#ECFDF5', borderWidth: 2, borderColor: '#86EFAC' },
+  numberRuleBad: { width: '90%', minHeight: 78, padding: 13, borderRadius: 20, backgroundColor: '#FFF1F2', borderWidth: 2, borderColor: '#FDA4AF' },
+  numberRuleLabel: { color: colors.muted, fontFamily: fonts.bold, fontSize: 7, letterSpacing: 1 },
+  numberRuleSequence: { color: colors.ink, fontFamily: fonts.bold, fontSize: 17, paddingTop: 3, fontVariant: ['tabular-nums'] },
+  numberRuleHelp: { color: colors.muted, fontFamily: fonts.medium, fontSize: 8, paddingTop: 2 },
+  markerBoard: { width: 173, height: 173, padding: 6, flexDirection: 'row', flexWrap: 'wrap', gap: 4, borderRadius: 22, backgroundColor: colors.backgroundDeep },
+  markerCell: { width: 29, height: 29, alignItems: 'center', justifyContent: 'center', borderRadius: 7, overflow: 'hidden' },
+  markerNumber: { color: colors.white, fontFamily: fonts.bold, fontSize: 11, zIndex: 2 },
+  // foundRing: { position: 'absolute', inset: 3, borderWidth: 2.5, borderColor: colors.gold, borderRadius: 25 },
   markerRing: { position: 'absolute', inset: 5, borderWidth: 3, borderColor: colors.ink, borderRadius: 8, zIndex: 4 },
   startPill: { height: 29, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 11, borderRadius: 15, backgroundColor: '#E5E7EB' },
   startText: { color: colors.ink, fontFamily: fonts.bold, fontSize: 7, letterSpacing: 0.8 },
