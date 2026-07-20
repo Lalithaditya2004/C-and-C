@@ -1,7 +1,7 @@
 import { Check, ChevronRight, Heart, LockKeyhole, Mountain, Zap } from 'lucide-react-native';
 import { useRouter } from 'expo-router';
 import { Pressable, StyleSheet, Switch, Text, View } from 'react-native';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 
 import { NoticeModal } from '@/components/notice-modal';
 import { ResourceBar } from '@/components/resource-bar';
@@ -23,7 +23,8 @@ export function LevelsScreen() {
   const [blockedLevel, setBlockedLevel] = useState<number | null>(null);
   const router = useRouter();
   const { progress, dispatch, isLevelUnlocked } = useGameState();
-  const visible = levels.filter((level) => level.volume === volume);
+  const visible = useMemo(() => levels.filter((level) => level.volume === volume), [volume]);
+  const completedLevels = useMemo(() => new Set(progress.completedLevels), [progress.completedLevels]);
 
   const openLevel = (id: number) => {
     if (!isLevelUnlocked(id)) return;
@@ -79,7 +80,7 @@ export function LevelsScreen() {
       <View style={styles.levelList}>
         {visible.map((level) => {
           const unlocked = isLevelUnlocked(level.id);
-          const complete = progress.completedLevels.includes(level.id);
+          const complete = completedLevels.has(level.id);
           return (
             <Pressable
               key={level.id}

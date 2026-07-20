@@ -1,5 +1,5 @@
 import { Check, Coins, Diamond, Footprints, Heart, Palette, Play, Sparkles, Target } from 'lucide-react-native';
-import { useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { NoticeModal } from '@/components/notice-modal';
@@ -25,6 +25,30 @@ export function ShopScreen() {
   const { progress, dispatch } = useGameState();
   const [notice, setNotice] = useState<ShopNotice>(null);
   const [catalogTab, setCatalogTab] = useState<CatalogTab>('markers');
+  const [catalogRenderLimit, setCatalogRenderLimit] = useState(12);
+  const ownedMarkers = useMemo(() => new Set(progress.ownedMarkers), [progress.ownedMarkers]);
+  const ownedThemes = useMemo(() => new Set(progress.ownedThemes), [progress.ownedThemes]);
+  const ownedTilePalettes = useMemo(() => new Set(progress.ownedTilePalettes), [progress.ownedTilePalettes]);
+
+  useEffect(() => {
+    const total = catalogTab === 'markers' ? markerCatalog.length : catalogTab === 'themes' ? themeCatalog.length : tilePaletteCatalog.length;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const addBatch = () => {
+      setCatalogRenderLimit((current) => {
+        const next = Math.min(total, current + 6);
+        if (next < total) timer = setTimeout(addBatch, 90);
+        return next;
+      });
+    };
+    timer = setTimeout(addBatch, 320);
+    return () => { if (timer) clearTimeout(timer); };
+  }, [catalogTab]);
+
+  const selectCatalogTab = (tab: CatalogTab) => {
+    if (tab === catalogTab) return;
+    setCatalogRenderLimit(12);
+    setCatalogTab(tab);
+  };
 
   const watchDiamondAd = () => {
     const completesStreak = progress.adProgress === DIAMOND_ADS_REQUIRED - 1;
@@ -145,22 +169,22 @@ export function ShopScreen() {
       </View>
 
       <View style={styles.catalogTabs}>
-        <CatalogButton active={catalogTab === 'markers'} label={`MARKERS · ${markerCatalog.length}`} onPress={() => setCatalogTab('markers')} />
-        <CatalogButton active={catalogTab === 'themes'} label={`THEMES · ${themeCatalog.length}`} onPress={() => setCatalogTab('themes')} />
-        <CatalogButton active={catalogTab === 'palettes'} label={`PALETTES · ${tilePaletteCatalog.length}`} onPress={() => setCatalogTab('palettes')} />
+        <CatalogButton active={catalogTab === 'markers'} label={`MARKERS · ${markerCatalog.length}`} onPress={() => selectCatalogTab('markers')} />
+        <CatalogButton active={catalogTab === 'themes'} label={`THEMES · ${themeCatalog.length}`} onPress={() => selectCatalogTab('themes')} />
+        <CatalogButton active={catalogTab === 'palettes'} label={`PALETTES · ${tilePaletteCatalog.length}`} onPress={() => selectCatalogTab('palettes')} />
       </View>
 
       {catalogTab === 'markers' ? (
         <View style={styles.markerGrid}>
-          {markerCatalog.map((marker) => <MarkerCard key={marker.id} marker={marker} owned={progress.ownedMarkers.includes(marker.id)} selected={progress.selectedMarker === marker.id} onPress={() => chooseMarker(marker)} />)}
+          {markerCatalog.slice(0, catalogRenderLimit).map((marker) => <MarkerCard key={marker.id} marker={marker} owned={ownedMarkers.has(marker.id)} selected={progress.selectedMarker === marker.id} onPress={() => chooseMarker(marker)} />)}
         </View>
       ) : catalogTab === 'themes' ? (
         <View style={styles.paletteList}>
-          {themeCatalog.map((theme) => <ThemeCard key={theme.id} theme={theme} owned={progress.ownedThemes.includes(theme.id)} selected={progress.selectedTheme === theme.id} onPress={() => chooseTheme(theme)} />)}
+          {themeCatalog.slice(0, catalogRenderLimit).map((theme) => <ThemeCard key={theme.id} theme={theme} owned={ownedThemes.has(theme.id)} selected={progress.selectedTheme === theme.id} onPress={() => chooseTheme(theme)} />)}
         </View>
       ) : (
         <View style={styles.paletteList}>
-          {tilePaletteCatalog.map((palette) => <TilePaletteCard key={palette.id} palette={palette} owned={progress.ownedTilePalettes.includes(palette.id)} selected={progress.selectedTilePalette === palette.id} onPress={() => chooseTilePalette(palette)} />)}
+          {tilePaletteCatalog.slice(0, catalogRenderLimit).map((palette) => <TilePaletteCard key={palette.id} palette={palette} owned={ownedTilePalettes.has(palette.id)} selected={progress.selectedTilePalette === palette.id} onPress={() => chooseTilePalette(palette)} />)}
         </View>
       )}
 

@@ -8,10 +8,14 @@ const icons = { index: House, levels: Compass, shop: ShoppingBag, settings: Sett
 export default function TabsLayout() {
   return (
     <Tabs
+      detachInactiveScreens
       screenOptions={({ route }) => {
         const Icon = icons[route.name as keyof typeof icons] ?? House;
         return {
           headerShown: false,
+          animation: 'shift',
+          lazy: true,
+          freezeOnBlur: true,
           sceneStyle: { backgroundColor: colors.background },
           tabBarActiveTintColor: colors.purple,
           tabBarInactiveTintColor: '#8B93A1',

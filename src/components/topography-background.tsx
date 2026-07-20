@@ -1,6 +1,7 @@
+import { memo } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-export function TopographyBackground({ pacific = '#0EA5E9', atlantic = '#10B981', primary = '#6366F1' }: { pacific?: string; atlantic?: string; primary?: string }) {
+export const TopographyBackground = memo(function TopographyBackground({ pacific = '#0EA5E9', atlantic = '#10B981', primary = '#6366F1' }: { pacific?: string; atlantic?: string; primary?: string }) {
   return (
     <View pointerEvents="none" style={StyleSheet.absoluteFill}>
       <View style={[styles.ring, styles.one, { borderColor: `${primary}12` }]} />
@@ -10,7 +11,7 @@ export function TopographyBackground({ pacific = '#0EA5E9', atlantic = '#10B981'
       <View style={[styles.orb, styles.green, { backgroundColor: atlantic }]} />
     </View>
   );
-}
+});
 
 const styles = StyleSheet.create({
   ring: { position: 'absolute', borderWidth: 1, borderColor: 'rgba(99,102,241,0.07)', borderRadius: 999 },
