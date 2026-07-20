@@ -34,7 +34,7 @@ export function HowToPlayScreen() {
 
       <View style={styles.edgeCard}><OceanBoard /></View>
 
-      <GuideSection number="03" title="What makes a continent valid?" body="Start at the continent and follow neighboring tiles. If one same-or-smaller number path reaches blue and another reaches green, the continent is valid." />
+      <GuideSection number="03" title="What makes a continent valid?" body="Take a continent and follow neighboring tiles. If there exists 2 ascending order (same-or-smaller number) paths in which one can reach blue(PACIFIC) and another can reach green(ATLANTIC), then the continent is valid." />
 
       <FlowPrimer />
 
@@ -42,7 +42,7 @@ export function HowToPlayScreen() {
         <ExampleCard key={orientation} orientation={orientation} {...exampleCopy[orientation]} />
       ))}
 
-      <GuideSection number="04" title="Move your marker" body="After finding the valid continents, swipe up, down, left, or right. Move the marker onto every gold-circled continent." />
+      <GuideSection number="04" title="Move your marker" body="After finding the valid continents, swipe up, down, left, or right. Move the marker onto every valid continent in the grid." />
 
       <View style={styles.markerCallout}>
         <View style={styles.markerCalloutIcon}><MapPin size={23} color={colors.purple} /></View>
