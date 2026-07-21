@@ -9,11 +9,11 @@ import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
-import mobileAds from 'react-native-google-mobile-ads';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { GameStateProvider } from '@/state/game-state';
 import { colors } from '@/theme';
+import { initializeMobileAds } from '../ads/initialize-mobile-ads';
 
 void SplashScreen.preventAutoHideAsync();
 
@@ -30,7 +30,7 @@ export default function RootLayout() {
   }, [loaded]);
 
   useEffect(() => {
-    void mobileAds().initialize();
+    void initializeMobileAds();
   }, []);
 
   if (!loaded) return null;

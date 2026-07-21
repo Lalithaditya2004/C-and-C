@@ -24,15 +24,17 @@ const validTargetSteps = [
 
 type TutorialModalProps = {
   visible: boolean;
+  levelId?: number;
   onClose: () => void;
   onOpenHowToPlay: () => void;
 };
 
-export function TutorialModal({ visible, onClose, onOpenHowToPlay }: TutorialModalProps) {
+export function TutorialModal({ visible, levelId = 50, onClose, onOpenHowToPlay }: TutorialModalProps) {
   const { width } = useWindowDimensions();
   const cardWidth = Math.min(width - 32, 410);
   const [page, setPage] = useState(0);
   const scrollRef = useRef<ScrollView>(null);
+  const visiblePages = levelId <= 5 ? pages.filter((item) => !['marker', 'energy', 'mission'].includes(item.kind)) : pages;
 
   const close = () => {
     setPage(0);
@@ -41,7 +43,7 @@ export function TutorialModal({ visible, onClose, onOpenHowToPlay }: TutorialMod
   };
 
   const goTo = (next: number) => {
-    if (next >= pages.length) {
+    if (next >= visiblePages.length) {
       close();
       return;
     }
@@ -59,7 +61,7 @@ export function TutorialModal({ visible, onClose, onOpenHowToPlay }: TutorialMod
       <View style={styles.backdrop}>
         <View style={[styles.card, { width: cardWidth }]}>
           <View style={styles.modalHeader}>
-            <View><Text style={styles.eyebrow}>HOW TO PLAY</Text><Text style={styles.step}>Lesson {page + 1} of {pages.length}</Text></View>
+            <View><Text style={styles.eyebrow}>HOW TO PLAY</Text><Text style={styles.step}>Lesson {page + 1} of {visiblePages.length}</Text></View>
             <Pressable accessibilityRole="button" accessibilityLabel="Close how to play" onPress={close} style={styles.close}><X size={19} color={colors.ink} /></Pressable>
           </View>
           <ScrollView
@@ -69,7 +71,7 @@ export function TutorialModal({ visible, onClose, onOpenHowToPlay }: TutorialMod
             showsHorizontalScrollIndicator={false}
             onMomentumScrollEnd={(event) => setPage(Math.round(event.nativeEvent.contentOffset.x / cardWidth))}
           >
-            {pages.map((item) => (
+            {visiblePages.map((item) => (
               <View key={item.kind} style={{ width: cardWidth, paddingHorizontal: 20 }}>
                 <TutorialArt kind={item.kind} />
                 <Text style={styles.title}>{item.title}</Text>
@@ -86,9 +88,9 @@ export function TutorialModal({ visible, onClose, onOpenHowToPlay }: TutorialMod
             ))}
           </ScrollView>
           <View style={styles.footer}>
-            <View style={styles.dots}>{pages.map((item, index) => <View key={item.kind} style={[styles.dot, index === page && styles.dotActive]} />)}</View>
+            <View style={styles.dots}>{visiblePages.map((item, index) => <View key={item.kind} style={[styles.dot, index === page && styles.dotActive]} />)}</View>
             <Pressable accessibilityRole="button" onPress={() => goTo(page + 1)} style={({ pressed }) => [styles.next, pressed && styles.pressed]}>
-              <Text style={styles.nextText}>{page === pages.length - 1 ? 'START EXPLORING' : 'NEXT'}</Text>
+              <Text style={styles.nextText}>{page === visiblePages.length - 1 ? 'START EXPLORING' : 'NEXT'}</Text>
             </Pressable>
           </View>
         </View>

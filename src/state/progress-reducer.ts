@@ -48,7 +48,7 @@ export const createDefaultProgress = (): GameProgress => ({
   coins: 240,
   diamonds: 0,
   adProgress: 0,
-  surveyHints: 2,
+  surveyHints: 3,
   trailHints: 1,
   completedLevels: [],
   tutorialLevelsSeen: [],
