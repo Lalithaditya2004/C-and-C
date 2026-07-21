@@ -5,6 +5,8 @@ import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { DIAMOND_AD_REWARD, DIAMOND_ADS_REQUIRED } from '@/data/shop-catalog';
 import { useGameState } from '@/state/game-state';
 import { colors, fonts } from '@/theme';
+import { adUnits } from '@/ads/ad-units';
+import { useRewardedAction } from '@/ads/use-rewarded-action';
 
 export function DiamondsModal({ visible, onClose }: { visible: boolean; onClose: () => void }) {
   const { progress, dispatch } = useGameState();
@@ -16,6 +18,7 @@ export function DiamondsModal({ visible, onClose }: { visible: boolean; onClose:
     dispatch({ type: 'watch-diamond-ad' });
     setRewardEarned(completesStreak);
   };
+  const { showAd, isLoaded } = useRewardedAction(adUnits.diamonds, watchAd);
 
   const close = () => {
     setRewardEarned(false);
@@ -45,11 +48,11 @@ export function DiamondsModal({ visible, onClose }: { visible: boolean; onClose:
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={`Watch rewarded ad ${progress.adProgress + 1} of ${DIAMOND_ADS_REQUIRED}`}
-            onPress={watchAd}
+            onPress={showAd}
             style={({ pressed }) => [styles.adButton, pressed && styles.pressed]}
           >
             <View style={styles.playIcon}><Play size={16} color={colors.diamond} fill={colors.diamond} /></View>
-            <View style={styles.adCopy}><Text style={styles.adTitle}>{rewardEarned ? 'Start another streak' : 'Watch a short ad'}</Text><Text style={styles.adBody}>Ad {progress.adProgress + 1} of {DIAMOND_ADS_REQUIRED}</Text></View>
+            <View style={styles.adCopy}><Text style={styles.adTitle}>{isLoaded ? (rewardEarned ? 'Start another streak' : 'Watch a short ad') : 'Loading ad…'}</Text><Text style={styles.adBody}>Ad {progress.adProgress + 1} of {DIAMOND_ADS_REQUIRED}</Text></View>
             <View style={styles.amountPill}><Diamond size={13} color={colors.diamond} /><Text style={styles.amount}>+{DIAMOND_AD_REWARD}</Text></View>
           </Pressable>
 

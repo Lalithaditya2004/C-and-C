@@ -40,7 +40,13 @@
           "enableBackgroundRecording": false
         }
       ],
-      "expo-asset"
+      "expo-asset",
+      [
+        "react-native-google-mobile-ads",
+        {
+          "androidAppId": "ca-app-pub-4109982475413839~7521933180"
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

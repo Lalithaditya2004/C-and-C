@@ -9,6 +9,7 @@ import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
+import mobileAds from 'react-native-google-mobile-ads';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { GameStateProvider } from '@/state/game-state';
@@ -27,6 +28,10 @@ export default function RootLayout() {
   useEffect(() => {
     if (loaded) void SplashScreen.hideAsync();
   }, [loaded]);
+
+  useEffect(() => {
+    void mobileAds().initialize();
+  }, []);
 
   if (!loaded) return null;
 

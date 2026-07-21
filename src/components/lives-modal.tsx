@@ -5,6 +5,8 @@ import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useGameState } from '@/state/game-state';
 import { HEART_REGEN_MS, MAX_HEARTS } from '@/state/progress-reducer';
 import { colors, fonts } from '@/theme';
+import { adUnits } from '@/ads/ad-units';
+import { useRewardedAction } from '@/ads/use-rewarded-action';
 
 export function LivesModal({ visible, onClose }: { visible: boolean; onClose: () => void }) {
   const { progress, dispatch } = useGameState();
@@ -33,6 +35,7 @@ export function LivesModal({ visible, onClose }: { visible: boolean; onClose: ()
     if (progress.hearts >= MAX_HEARTS) return;
     dispatch({ type: 'watch-heart-ad', now: Date.now() });
   };
+  const { showAd, isLoaded } = useRewardedAction(adUnits.hearts, watchAd);
 
   return (
     <Modal visible={visible} transparent statusBarTranslucent animationType="fade" onRequestClose={onClose}>
@@ -56,7 +59,7 @@ export function LivesModal({ visible, onClose }: { visible: boolean; onClose: ()
             accessibilityRole="button"
             accessibilityState={{ disabled: progress.hearts >= MAX_HEARTS }}
             disabled={progress.hearts >= MAX_HEARTS}
-            onPress={watchAd}
+            onPress={showAd}
             style={({ pressed }) => [styles.adButton, progress.hearts >= MAX_HEARTS && styles.disabled, pressed && styles.pressed]}
           >
             {progress.hearts >= MAX_HEARTS ? (
@@ -64,7 +67,7 @@ export function LivesModal({ visible, onClose }: { visible: boolean; onClose: ()
             ) : (
               <>
                 <View style={styles.playIcon}><Play size={15} color={colors.heart} fill={colors.heart} /></View>
-                <View style={styles.adCopy}><Text style={styles.adButtonText}>Watch a short ad</Text><Text style={styles.adButtonSubtext}>Restore a heart instantly</Text></View>
+                <View style={styles.adCopy}><Text style={styles.adButtonText}>{isLoaded ? 'Watch a short ad' : 'Loading ad…'}</Text><Text style={styles.adButtonSubtext}>Restore a heart after completion</Text></View>
                 <View style={styles.rewardPill}><Heart size={13} color={colors.heart} fill={colors.heart} /><Text style={styles.rewardText}>+1</Text></View>
               </>
             )}

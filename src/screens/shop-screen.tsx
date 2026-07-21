@@ -17,6 +17,9 @@ import {
 } from '@/data/shop-catalog';
 import { useGameState } from '@/state/game-state';
 import { colors, fonts } from '@/theme';
+import { adUnits } from '@/ads/ad-units';
+import { NativeAdCard } from '@/ads/native-ad-card';
+import { useRewardedAction } from '@/ads/use-rewarded-action';
 
 type ShopNotice = { kind: 'coins' | 'diamonds' | 'heart' | 'hint'; title: string; body: string } | null;
 type CatalogTab = 'markers' | 'themes' | 'palettes';
@@ -29,6 +32,7 @@ export function ShopScreen() {
   const ownedMarkers = useMemo(() => new Set(progress.ownedMarkers), [progress.ownedMarkers]);
   const ownedThemes = useMemo(() => new Set(progress.ownedThemes), [progress.ownedThemes]);
   const ownedTilePalettes = useMemo(() => new Set(progress.ownedTilePalettes), [progress.ownedTilePalettes]);
+  const [pendingHint, setPendingHint] = useState<HintKind>('survey');
 
   useEffect(() => {
     const total = catalogTab === 'markers' ? markerCatalog.length : catalogTab === 'themes' ? themeCatalog.length : tilePaletteCatalog.length;
@@ -73,6 +77,9 @@ export function ShopScreen() {
     dispatch({ type: 'watch-hint-ad', hint });
     setNotice({ kind: 'hint', title: `${hintProducts[hint].name} added`, body: 'One hint has been added to your field kit.' });
   };
+  const diamondAd = useRewardedAction(adUnits.diamonds, watchDiamondAd);
+  const heartAd = useRewardedAction(adUnits.hearts, watchHeartAd);
+  const hintAd = useRewardedAction(adUnits.coins, () => watchHintAd(pendingHint));
 
   const buyHints = (hint: HintKind, currency: 'coins' | 'diamonds') => {
     const bundle = currency === 'coins' ? hintProducts[hint].coinBundle : hintProducts[hint].diamondBundle;
@@ -138,7 +145,7 @@ export function ShopScreen() {
           title={`Earn ${DIAMOND_AD_REWARD} diamonds`}
           body="Diamonds unlock larger hint bundles."
           progress={progress.adProgress}
-          onPress={watchDiamondAd}
+          onPress={diamondAd.showAd}
           accessibilityLabel="Watch one rewarded ad toward five diamonds"
         />
         <RewardCard
@@ -148,7 +155,7 @@ export function ShopScreen() {
           eyebrow="ONE AD"
           title="Earn 1 heart"
           body={`${progress.hearts}/10 hearts · instant refill`}
-          onPress={watchHeartAd}
+          onPress={heartAd.showAd}
           accessibilityLabel="Watch one rewarded ad for one heart"
         />
       </View>
@@ -158,10 +165,10 @@ export function ShopScreen() {
         <Text style={styles.shopTitle}>Choose the help you need</Text>
       </View>
 
-      <HintSupplyCard kind="survey" count={progress.surveyHints} onWatchAd={() => watchHintAd('survey')} onBuy={buyHints} />
-      <HintSupplyCard kind="trail" count={progress.trailHints} onWatchAd={() => watchHintAd('trail')} onBuy={buyHints} />
+      <HintSupplyCard kind="survey" count={progress.surveyHints} onWatchAd={() => { setPendingHint('survey'); hintAd.showAd(); }} onBuy={buyHints} />
+      <HintSupplyCard kind="trail" count={progress.trailHints} onWatchAd={() => { setPendingHint('trail'); hintAd.showAd(); }} onBuy={buyHints} />
 
-      <Text style={styles.demoNote}>Rewarded-ad demo · connect production ad units before release</Text>
+      <NativeAdCard unitId={adUnits.suppliesNative} />
 
       <View style={styles.shopTitleRow}>
         <View><Text style={styles.shopKicker}>CARTOGRAPHER COLLECTION</Text><Text style={styles.shopTitle}>Make the map yours</Text></View>

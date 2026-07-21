@@ -4,9 +4,12 @@ import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { COIN_AD_REWARD } from '@/data/shop-catalog';
 import { useGameState } from '@/state/game-state';
 import { colors, fonts } from '@/theme';
+import { adUnits } from '@/ads/ad-units';
+import { useRewardedAction } from '@/ads/use-rewarded-action';
 
 export function CoinsModal({ visible, onClose }: { visible: boolean; onClose: () => void }) {
   const { progress, dispatch } = useGameState();
+  const { showAd, isLoaded } = useRewardedAction(adUnits.coins, () => dispatch({ type: 'watch-coin-ad' }));
 
   return (
     <Modal visible={visible} transparent statusBarTranslucent animationType="fade" onRequestClose={onClose}>
@@ -27,11 +30,11 @@ export function CoinsModal({ visible, onClose }: { visible: boolean; onClose: ()
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={`Watch an ad to earn ${COIN_AD_REWARD} coins`}
-            onPress={() => dispatch({ type: 'watch-coin-ad' })}
+            onPress={showAd}
             style={({ pressed }) => [styles.adButton, pressed && styles.pressed]}
           >
             <View style={styles.playIcon}><Play size={15} color={colors.coin} fill={colors.coin} /></View>
-            <View style={styles.adCopy}><Text style={styles.adTitle}>Watch a short ad</Text><Text style={styles.adBody}>Add {COIN_AD_REWARD} coins instantly</Text></View>
+            <View style={styles.adCopy}><Text style={styles.adTitle}>{isLoaded ? 'Watch a short ad' : 'Loading ad…'}</Text><Text style={styles.adBody}>Add {COIN_AD_REWARD} coins after completion</Text></View>
             <View style={styles.amountPill}><Coins size={13} color={colors.coin} /><Text style={styles.amount}>+{COIN_AD_REWARD}</Text></View>
           </Pressable>
 

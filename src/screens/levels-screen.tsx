@@ -10,6 +10,9 @@ import { SectionHeading } from '@/components/section-heading';
 import { levels } from '@/data/levels';
 import { useGameState } from '@/state/game-state';
 import { colors, fonts, volumeColors } from '@/theme';
+import { adUnits } from '@/ads/ad-units';
+import { NativeAdCard } from '@/ads/native-ad-card';
+import { useRewardedAction } from '@/ads/use-rewarded-action';
 
 const volumeInfo = [
   { id: 1, title: 'First Shores', body: 'Small maps · learn the currents' },
@@ -25,6 +28,14 @@ export function LevelsScreen() {
   const { progress, dispatch, isLevelUnlocked } = useGameState();
   const visible = useMemo(() => levels.filter((level) => level.volume === volume), [volume]);
   const completedLevels = useMemo(() => new Set(progress.completedLevels), [progress.completedLevels]);
+  const [pendingHeartLevel, setPendingHeartLevel] = useState<number | null>(null);
+  const { showAd: showHeartAd } = useRewardedAction(adUnits.hearts, () => {
+    dispatch({ type: 'watch-heart-ad', now: Date.now() });
+    const id = pendingHeartLevel;
+    setPendingHeartLevel(null);
+    setBlockedLevel(null);
+    if (id) setTimeout(() => router.push({ pathname: '/game/[level]', params: { level: String(id) } }), 0);
+  });
 
   const openLevel = (id: number) => {
     if (!isLevelUnlocked(id)) return;
@@ -78,12 +89,11 @@ export function LevelsScreen() {
       </View>
 
       <View style={styles.levelList}>
-        {visible.map((level) => {
+        {visible.map((level, index) => {
           const unlocked = isLevelUnlocked(level.id);
           const complete = completedLevels.has(level.id);
-          return (
+          return <View key={level.id} style={styles.levelItem}>
             <Pressable
-              key={level.id}
               accessibilityRole="button"
               accessibilityState={{ disabled: !unlocked }}
               accessibilityLabel={`Level ${level.id}, ${level.title}, ${unlocked ? 'unlocked' : 'locked'}`}
@@ -103,7 +113,8 @@ export function LevelsScreen() {
               </View>
               <ChevronRight size={18} color={unlocked ? colors.muted : colors.faint} />
             </Pressable>
-          );
+            {index === 3 ? <NativeAdCard unitId={adUnits.levelsNative} compact /> : null}
+          </View>;
         })}
       </View>
       <NoticeModal
@@ -113,7 +124,7 @@ export function LevelsScreen() {
         body="One heart refills every 10 minutes, or you can restore one now with a rewarded ad."
         icon={<Heart size={29} color={colors.heart} fill={colors.heart} />}
         iconBackground="#FFE4E6"
-        primary={{ label: 'WATCH AD · START LEVEL', onPress: () => { const id = blockedLevel; dispatch({ type: 'watch-heart-ad', now: Date.now() }); setBlockedLevel(null); if (id) setTimeout(() => router.push({ pathname: '/game/[level]', params: { level: String(id) } }), 0); } }}
+        primary={{ label: 'WATCH AD · START LEVEL', onPress: () => { setPendingHeartLevel(blockedLevel); showHeartAd(); } }}
         secondary={{ label: 'WAIT FOR REFILL', onPress: () => setBlockedLevel(null) }}
         onRequestClose={() => setBlockedLevel(null)}
       />
@@ -139,6 +150,7 @@ const styles = StyleSheet.create({
   volumeTitle: { color: colors.ink, fontFamily: fonts.semiBold, fontSize: 15 },
   volumeBody: { color: colors.muted, fontFamily: fonts.regular, fontSize: 10, paddingTop: 3 },
   levelList: { gap: 10 },
+  levelItem: { gap: 10 },
   levelCard: { minHeight: 100, borderRadius: 24, borderCurve: 'continuous', flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, backgroundColor: 'rgba(255,255,255,0.78)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.96)', boxShadow: '0 8px 22px rgba(31,41,55,0.07)' },
   levelNode: { width: 46, height: 46, borderRadius: 16, borderWidth: 2, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surface },
   levelNumber: { color: colors.ink, fontFamily: fonts.bold, fontSize: 14 },
