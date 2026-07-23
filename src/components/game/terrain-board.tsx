@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { memo, useMemo } from 'react';
 import { PanResponder, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import Animated, { FadeIn, FadeOut, ZoomIn } from 'react-native-reanimated';
 
@@ -15,17 +15,18 @@ type TerrainBoardProps = {
   palette: readonly string[];
   pacificColor: string;
   atlanticColor: string;
-  revealedContinent: Cell | null;
+  revealedContinents: Cell[];
   flowCelebration: { id: number; cell: Cell } | null;
   reduceMotion: boolean;
   showMarker?: boolean;
+  swipeEnabled?: boolean;
   suggestedContinent?: Cell | null;
   onCellPress?: (cell: Cell) => void;
   onSwipe: (direction: Direction) => void;
   onGestureActive?: (active: boolean) => void;
 };
 
-export function TerrainBoard({ level, position, collected, identified, markerColor, palette, pacificColor, atlanticColor, revealedContinent, flowCelebration, reduceMotion, showMarker = true, suggestedContinent, onCellPress, onSwipe, onGestureActive }: TerrainBoardProps) {
+export const TerrainBoard = memo(function TerrainBoard({ level, position, collected, identified, markerColor, palette, pacificColor, atlanticColor, revealedContinents, flowCelebration, reduceMotion, showMarker = true, swipeEnabled = true, suggestedContinent, onCellPress, onSwipe, onGestureActive }: TerrainBoardProps) {
   const { width } = useWindowDimensions();
   const boardSize = Math.min(width - 28, 410);
   const size = level.terrain.length;
@@ -42,6 +43,7 @@ export function TerrainBoard({ level, position, collected, identified, markerCol
       atlantic: findDownhillOceanPath(level.terrain, activeFlow.cell, 'atlantic'),
     };
   }, [activeFlow, level.terrain]);
+
   const flowSteps = useMemo(() => {
     const steps = new Map<string, number>();
     if (!flowPaths) return steps;
@@ -55,10 +57,10 @@ export function TerrainBoard({ level, position, collected, identified, markerCol
   }, [flowPaths]);
 
   const panResponder = useMemo(() => PanResponder.create({
-    onStartShouldSetPanResponder: () => showMarker,
-    onStartShouldSetPanResponderCapture: () => showMarker,
-    onMoveShouldSetPanResponder: () => showMarker,
-    onMoveShouldSetPanResponderCapture: () => showMarker,
+    onStartShouldSetPanResponder: () => showMarker && swipeEnabled,
+    onStartShouldSetPanResponderCapture: () => showMarker && swipeEnabled,
+    onMoveShouldSetPanResponder: () => showMarker && swipeEnabled,
+    onMoveShouldSetPanResponderCapture: () => showMarker && swipeEnabled,
     onPanResponderGrant: () => onGestureActive?.(true),
     onPanResponderTerminationRequest: () => false,
     onPanResponderRelease: (_, gesture) => {
@@ -68,7 +70,7 @@ export function TerrainBoard({ level, position, collected, identified, markerCol
       else onSwipe(gesture.dy > 0 ? 'down' : 'up');
     },
     onPanResponderTerminate: () => onGestureActive?.(false),
-  }), [onGestureActive, onSwipe, showMarker]);
+  }), [onGestureActive, onSwipe, showMarker, swipeEnabled]);
 
   return (
     <View style={styles.wrap}>
@@ -78,18 +80,18 @@ export function TerrainBoard({ level, position, collected, identified, markerCol
         style={[styles.board, { width: boardSize, height: boardSize, borderTopColor: pacificColor, borderLeftColor: pacificColor, borderRightColor: atlanticColor, borderBottomColor: atlanticColor }]}
         {...panResponder.panHandlers}
       >
-        <View style={[styles.grid, { gap }]}> 
+        <View style={[styles.grid, { gap }]}>
           {level.terrain.flatMap((row, r) => row.map((height, c) => {
             const key = `${r},${c}`;
             const found = targetKeys.has(key) && collected.has(key);
             const selected = targetKeys.has(key) && identified.has(key);
-            const revealed = revealedContinent?.r === r && revealedContinent.c === c && !found;
+            const revealed = revealedContinents.some((target) => target.r === r && target.c === c) && !found;
             const suggested = suggestedContinent?.r === r && suggestedContinent.c === c;
             const hasMarker = showMarker && position.r === r && position.c === c;
             const isStartingMarker = hasMarker && r === 0 && c === 0;
             const flowStep = flowSteps.get(key);
             return (
-              <Pressable accessibilityRole={showMarker ? undefined : 'button'} accessibilityLabel={`Row ${r + 1}, column ${c + 1}, height ${height}`} onPress={() => onCellPress?.({ r, c })} disabled={!onCellPress} key={key} style={[styles.cell, { width: cellSize, height: cellSize, borderRadius: Math.max(5, cellSize * 0.2), backgroundColor: terrainColor(height, palette) }]}>
+              <Pressable accessibilityRole={showMarker ? undefined : 'button'} accessibilityLabel={`Row ${r + 1}, column ${c + 1}, height ${height}`} onPress={() => onCellPress?.({ r, c })} disabled={!onCellPress} key={key} style={({ pressed }) => [styles.cell, { width: cellSize, height: cellSize, borderRadius: Math.max(5, cellSize * 0.2), backgroundColor: terrainColor(height, palette) }, pressed && styles.cellPressed]}>
                 <Text style={[styles.height, { fontSize: Math.max(11, Math.min(22, cellSize * 0.43)) }]}>{height}</Text>
                 {selected && !found ? <View pointerEvents="none" style={[styles.identified, { borderRadius: Math.max(4, cellSize * 0.16) }]} /> : null}
                 {suggested && !selected ? <View pointerEvents="none" style={[styles.suggested, { borderRadius: Math.max(4, cellSize * 0.16) }]} /> : null}
@@ -106,7 +108,7 @@ export function TerrainBoard({ level, position, collected, identified, markerCol
       <View style={styles.atlanticLabel}><Text style={[styles.atlanticText, { color: atlanticColor }]}>ATLANTIC ≈</Text></View>
     </View>
   );
-}
+});
 
 function TileFlowGlow({ step, reduceMotion, borderRadius }: { step: number; reduceMotion: boolean; borderRadius: number }) {
   return (
@@ -124,6 +126,7 @@ const styles = StyleSheet.create({
   board: { padding: 6, borderWidth: 4, borderTopColor: colors.pacific, borderLeftColor: colors.pacific, borderRightColor: colors.atlantic, borderBottomColor: colors.atlantic, borderRadius: 25, borderCurve: 'continuous', backgroundColor: '#DCE2E8', boxShadow: '0 18px 38px rgba(31,41,55,0.18)' },
   grid: { flexDirection: 'row', flexWrap: 'wrap' },
   cell: { alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  cellPressed: { opacity: 0.82, transform: [{ scale: 0.94 }] },
   height: { color: 'rgba(255,255,255,0.95)', fontFamily: fonts.bold, zIndex: 5 },
   found: { position: 'absolute', inset: 3, borderWidth: 2.5, borderColor: colors.gold, boxShadow: '0 0 9px rgba(245,158,11,0.8)' },
   identified: { position: 'absolute', inset: 2, zIndex: 4, borderWidth: 3, borderColor: '#22D3EE', backgroundColor: 'rgba(8,47,73,0.28)', boxShadow: '0 0 12px rgba(34,211,238,0.9)' },

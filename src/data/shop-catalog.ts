@@ -1,6 +1,9 @@
 export const COIN_AD_REWARD = 8;
 export const DIAMOND_ADS_REQUIRED = 5;
-export const DIAMOND_AD_REWARD = 5;
+export const DIAMOND_AD_REWARD = 1;
+export const EXOTIC_MARKER_COUNT = 10;
+
+export type EconomyCurrency = 'coins' | 'diamonds';
 
 const markerSeeds = [
   { id: 'graphite', name: 'Cartographer', body: 'Classic expedition ink', color: '#1F2937', glow: '#CBD5E1' },
@@ -57,15 +60,17 @@ const markerSeeds = [
 
 export type MarkerStyle = (typeof markerSeeds)[number]['id'];
 
-function markerPrice(index: number) {
-  if (index === 0) return 0;
-  if (index <= 20) return 80 + (index - 1) * 6;
-  if (index <= 35) return 220 + (index - 21) * 18;
-  if (index <= 45) return 550 + (index - 36) * 55;
-  return 1_200 + (index - 46) * 220;
+function markerOffer(index: number): { price: number; currency: EconomyCurrency; tier: 'standard' | 'exotic' } {
+  if (index === 0) return { price: 0, currency: 'coins', tier: 'standard' };
+  if (index < 11) return { price: 80 + (index - 1) * 10, currency: 'coins', tier: 'standard' };
+  if (index < 21) return { price: 200 + (index - 11) * 20, currency: 'coins', tier: 'standard' };
+  if (index < 31) return { price: 450 + (index - 21) * 35, currency: 'coins', tier: 'standard' };
+  if (index < 40) return { price: 900 + (index - 31) * 75, currency: 'coins', tier: 'standard' };
+  const exoticPrices = [3, 3, 4, 4, 5, 6, 7, 8, 10, 12] as const;
+  return { price: exoticPrices[index - 40], currency: 'diamonds', tier: 'exotic' };
 }
 
-export const markerCatalog = markerSeeds.map((marker, index) => ({ ...marker, price: markerPrice(index) }));
+export const markerCatalog = markerSeeds.map((marker, index) => ({ ...marker, ...markerOffer(index) }));
 
 type ThemeSeed = {
   id: string;
@@ -110,14 +115,9 @@ const themeSeeds = [
 
 export type ThemeStyle = (typeof themeSeeds)[number]['id'];
 
-function themePrice(index: number) {
-  if (index === 0) return 0;
-  if (index <= 10) return 90 + (index - 1) * 8;
-  if (index <= 18) return 190 + (index - 11) * 20;
-  return 420 + (index - 19) * 120;
-}
+const themeDiamondPrices = [0, 2, 2, 3, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 11, 12, 13, 14, 16, 18] as const;
 
-export const themeCatalog = themeSeeds.map((theme, index) => ({ ...theme, price: themePrice(index) }));
+export const themeCatalog = themeSeeds.map((theme, index) => ({ ...theme, price: themeDiamondPrices[index], currency: 'diamonds' as const }));
 
 const tilePaletteSeeds = [
   { id: 'continental', name: 'Continental', body: 'The original topographic spectrum', colors: ['#0D9488', '#0284C7', '#6366F1', '#A855F7', '#EC4899'] },
@@ -139,14 +139,9 @@ const tilePaletteSeeds = [
 
 export type TilePaletteStyle = (typeof tilePaletteSeeds)[number]['id'];
 
-function tilePalettePrice(index: number) {
-  if (index === 0) return 0;
-  if (index <= 7) return 85 + (index - 1) * 10;
-  if (index <= 11) return 175 + (index - 8) * 30;
-  return 400 + (index - 12) * 160;
-}
+const tilePaletteDiamondPrices = [0, 2, 2, 3, 3, 4, 4, 5, 5, 6, 7, 8, 9, 11, 14] as const;
 
-export const tilePaletteCatalog = tilePaletteSeeds.map((palette, index) => ({ ...palette, price: tilePalettePrice(index) }));
+export const tilePaletteCatalog = tilePaletteSeeds.map((palette, index) => ({ ...palette, price: tilePaletteDiamondPrices[index], currency: 'diamonds' as const }));
 
 export const DEFAULT_MARKER: MarkerStyle = 'graphite';
 export const DEFAULT_THEME: ThemeStyle = 'atlas-light';
@@ -171,16 +166,33 @@ export const hintProducts = {
     name: 'Continent Survey',
     shortName: 'Survey',
     body: 'Reveals the next continent in the optimal visit order.',
-    coinBundle: { quantity: 3, price: 90 },
-    diamondBundle: { quantity: 3, price: 1 },
+    diamondPrice: 1,
+    adsRequired: 5,
   },
   trail: {
     name: 'Trail Step',
     shortName: 'Step',
     body: 'Moves the marker one tile along the perfect route.',
-    coinBundle: { quantity: 2, price: 140 },
-    diamondBundle: { quantity: 3, price: 2 },
+    diamondPrice: 2,
+    adsRequired: 10,
   },
 } as const;
 
-export const levelCoinReward = (levelId: number) => 50 + Math.floor((levelId - 1) / 5) * 14;
+/** Exact, intentionally shallow coin drip for the 50-level campaign. */
+export const LEVEL_COIN_REWARDS = [
+  12, 12, 12, 12, 12,
+  13, 13, 13, 13, 13,
+  14, 14, 14, 14, 14,
+  15, 15, 15, 15, 15,
+  16, 16, 16, 16, 16,
+  17, 17, 17, 17, 17,
+  18, 18, 18, 18, 18,
+  19, 19, 19, 19, 19,
+  20, 20, 20, 20, 20,
+  21, 21, 21, 21, 21,
+] as const;
+
+export function levelCoinReward(levelId: number): number {
+  if (!Number.isInteger(levelId) || levelId < 1 || levelId > LEVEL_COIN_REWARDS.length) return 0;
+  return LEVEL_COIN_REWARDS[levelId - 1];
+}

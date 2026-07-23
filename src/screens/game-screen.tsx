@@ -2,17 +2,21 @@ import * as Haptics from 'expo-haptics';
 import { useAudioPlayer, type AudioPlayer } from 'expo-audio';
 import { useIsFocused, useLocalSearchParams, useRouter, type Href } from 'expo-router';
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Clock3, Footprints, Heart, HelpCircle, Play, RotateCcw, Sparkles, Target, X, Zap } from 'lucide-react-native';
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Modal, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { TerrainBoard } from '@/components/game/terrain-board';
 import { NoticeModal } from '@/components/notice-modal';
 import { TutorialModal } from '@/components/tutorial-modal';
+import { CoachBubble } from '@/components/coach-bubble';
+import { adUnits } from '@/ads/ad-units';
+import { useRewardedAction } from '@/ads/use-rewarded-action';
 import { getLevel } from '@/data/levels';
 import { getMarker, getTheme, getTilePalette, hintProducts, type HintKind } from '@/data/shop-catalog';
 import { attemptMove, cellKey, findDownhillOceanPath } from '@/game/engine';
 import { isPerfectRoutePrefix, nextOptimalContinent } from '@/game/hint-solver';
+import { isLessonHint } from '@/game/lesson-hints';
 import type { Cell, Direction } from '@/game/types';
 import { useGameState } from '@/state/game-state';
 import { colors, fonts } from '@/theme';
@@ -35,14 +39,14 @@ function startingIdentified(levelId: number, targets: Cell[]) {
 }
 
 function guidedTime(levelId: number, normalTime: number) {
-  return levelId === 1 ? Math.max(normalTime, 600) : normalTime;
+  return levelId === 1 ? Math.max(normalTime, 150) : normalTime;
 }
 
 function continentReason(level: ReturnType<typeof getLevel>, cell: Cell) {
   const height = level.terrain[cell.r][cell.c];
   const pacific = findDownhillOceanPath(level.terrain, cell, 'pacific').map((step) => level.terrain[step.r][step.c]).join(' → ');
   const atlantic = findDownhillOceanPath(level.terrain, cell, 'atlantic').map((step) => level.terrain[step.r][step.c]).join(' → ');
-  return `Height ${height} at row ${cell.r + 1}, column ${cell.c + 1} is valid. Its non-rising Pacific path is ${pacific}, and its non-rising Atlantic path is ${atlantic}.`;
+  return `Valid peak at Height ${height} (Row ${cell.r + 1}, Col ${cell.c + 1}):\n\n• Pacific Downhill Path:\n  ${pacific}\n\n• Atlantic Downhill Path:\n  ${atlantic}`;
 }
 
 export function GameScreen() {
@@ -56,7 +60,9 @@ function GameLevel({ levelId }: { levelId: number }) {
   const router = useRouter();
   const isFocused = useIsFocused();
   const insets = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
   const { progress, dispatch } = useGameState();
+
   const [position, setPosition] = useState<Cell>({ r: 0, c: 0 });
   const [energy, setEnergy] = useState(level.minimumEnergy);
   const [timeLeft, setTimeLeft] = useState(guidedTime(levelId, level.timeLimit));
@@ -66,14 +72,21 @@ function GameLevel({ levelId }: { levelId: number }) {
   const [status, setStatus] = useState<GameStatus>('playing');
   const [helpVisible, setHelpVisible] = useState(false);
   const [tutorialVisible, setTutorialVisible] = useState(levelId === 1 && !progress.tutorialLevelsSeen.includes(1));
+  const [level6IntroVisible, setLevel6IntroVisible] = useState(levelId === 6);
   const [notice, setNotice] = useState<'exit' | 'wrong-path' | null>(null);
   const [hintOffer, setHintOffer] = useState<HintKind | null>(null);
-  const [revealedContinent, setRevealedContinent] = useState<Cell | null>(null);
+  
+  const [revealedContinents, setRevealedContinents] = useState<Cell[]>([]);
+  const [hintCooldown, setHintCooldown] = useState(false);
+  
   const [flowCelebration, setFlowCelebration] = useState<{ id: number; cell: Cell } | null>(null);
   const [boardGestureActive, setBoardGestureActive] = useState(false);
   const [movesMade, setMovesMade] = useState<Direction[]>([]);
   const [coachStage, setCoachStage] = useState<number | null>(levelId === 1 || levelId === 6 || levelId === 16 ? 0 : null);
   const [coachMessage, setCoachMessage] = useState<string | null>(null);
+  
+  const [uiLayouts, setUiLayouts] = useState<Record<string, { x: number; y: number; width: number; height: number }>>({});
+
   const consumedLevel = useRef<number | null>(null);
   const finishedRef = useRef(false);
   const winTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -82,9 +95,9 @@ function GameLevel({ levelId }: { levelId: number }) {
   const continentPlayer = useAudioPlayer(require('../../assets/sounds/continent-found.wav'));
   const blockedPlayer = useAudioPlayer(require('../../assets/sounds/blocked-step.wav'));
 
-  useEffect(() => () => {
-    if (winTimer.current) clearTimeout(winTimer.current);
-    if (flowTimer.current) clearTimeout(flowTimer.current);
+  const setUiLayout = useCallback((key: string) => (e: any) => {
+    const layout = e.nativeEvent.layout;
+    setUiLayouts(prev => ({ ...prev, [key]: layout }));
   }, []);
 
   const resetBoard = useCallback(() => {
@@ -98,12 +111,13 @@ function GameLevel({ levelId }: { levelId: number }) {
     setIdentified(startingIdentified(level.id, level.targets));
     setPhase(startingPhase(level.id));
     setStatus('playing');
-    setRevealedContinent(null);
+    setRevealedContinents([]);
+    setHintCooldown(false);
     setFlowCelebration(null);
     setMovesMade([]);
     setCoachStage(level.id === 1 || level.id === 6 || level.id === 16 ? 0 : null);
     setCoachMessage(null);
-  }, [level, setCoachMessage, setCoachStage, setCollected, setEnergy, setFlowCelebration, setIdentified, setMovesMade, setPhase, setPosition, setRevealedContinent, setStatus, setTimeLeft]);
+  }, [level, setCoachMessage, setCoachStage, setCollected, setEnergy, setFlowCelebration, setHintCooldown, setIdentified, setMovesMade, setPhase, setPosition, setRevealedContinents, setStatus, setTimeLeft]);
 
   useEffect(() => {
     if (consumedLevel.current !== level.id) {
@@ -116,7 +130,9 @@ function GameLevel({ levelId }: { levelId: number }) {
     }
   }, [dispatch, level, progress.hearts, progress.tutorialLevelsSeen, resetBoard, router]);
 
-  const paused = !isFocused || tutorialVisible || helpVisible || notice !== null || hintOffer !== null || status !== 'playing';
+  const coachNeedsReading = (level.id === 1 && coachStage !== null && [1, 4, 5, 6, 7].includes(coachStage))
+    || (level.id === 6 && coachStage !== null && coachStage <= 3);
+  const paused = !isFocused || tutorialVisible || level6IntroVisible || coachNeedsReading || helpVisible || notice !== null || hintOffer !== null || status !== 'playing';
 
   useEffect(() => {
     if (paused) return;
@@ -139,9 +155,7 @@ function GameLevel({ levelId }: { levelId: number }) {
       player.pause();
       await player.seekTo(0);
       player.play();
-    } catch {
-      // Audio feedback is optional and should never interrupt gameplay.
-    }
+    } catch {}
   }, []);
 
   const feedback = useCallback((kind: 'step' | 'target' | 'error') => {
@@ -161,65 +175,73 @@ function GameLevel({ levelId }: { levelId: number }) {
 
   const selectContinent = useCallback((cell: Cell) => {
     if (paused || phase !== 'select' || finishedRef.current) return;
-    if (level.id === 1 && coachStage !== null && ![0, 3, 7].includes(coachStage)) {
-      feedback('error');
-      return;
-    }
+    
     const key = cellKey(cell);
-    const isTarget = level.targets.some((target) => cellKey(target) === key);
-    const required = level.id === 1 && coachStage === 0
-      ? level.optimalTargetOrder[0]
-      : level.id === 1 && coachStage === 3
-        ? revealedContinent
-        : null;
 
-    if (required && cellKey(required) !== key) {
+    // Guide strictly for early tutorial steps
+    if (level.id === 1 && coachStage !== null && coachStage < 4) {
+      const isAllowed = (coachStage === 0 && key === cellKey(level.optimalTargetOrder[0])) ||
+                        (coachStage === 3 && revealedContinents.some(c => cellKey(c) === key));
+      if (!isAllowed) {
+        feedback('error');
+        setCoachMessage(coachStage === 0 ? `Try the lime-highlighted tile at row ${level.optimalTargetOrder[0].r + 1}, column ${level.optimalTargetOrder[0].c + 1}.` : 'Tap a lime beacon.');
+        return;
+      }
+    } else if (level.id === 1 && coachStage !== null && ![0, 3, 8].includes(coachStage)) {
       feedback('error');
-      setCoachMessage(`Try the lime-highlighted tile at row ${required.r + 1}, column ${required.c + 1}. We will reason through this one together.`);
       return;
     }
+
+    const isTarget = level.targets.some((target) => cellKey(target) === key);
+
     if (!isTarget) {
       feedback('error');
-      setCoachMessage(`That tile cannot reach both colored oceans through same-or-lower numbers. Look for another candidate${revealedContinent ? '—the lime beacon is a safe choice' : ''}.`);
+      setCoachMessage(`That tile cannot reach both colored oceans through same-or-lower numbers. Look for another candidate${revealedContinents.length > 0 ? '—the lime beacon is a safe choice' : ''}.`);
       return;
     }
     if (identified.has(key)) return;
 
     const nextIdentified = new Set(identified).add(key);
     setIdentified(nextIdentified);
-    setRevealedContinent(null);
+    
+    // Clear clicked continent from revealed array
+    setRevealedContinents(prev => prev.filter(c => cellKey(c) !== key));
     setCoachMessage(continentReason(level, cell));
     feedback('target');
+    
     if (level.id === 1 && coachStage === 0) setCoachStage(1);
     if (level.id === 1 && coachStage === 3) setCoachStage(4);
 
     if (nextIdentified.size !== level.targets.length) return;
     if (level.id <= 5) {
       finishedRef.current = true;
-      dispatch({ type: 'complete-level', level: level.id, reward: level.rewardCoins });
+      dispatch({ type: 'complete-level', level: level.id });
       winTimer.current = setTimeout(() => setStatus('won'), progress.settings.reduceMotion ? 180 : 700);
       return;
     }
 
     setPhase('move');
     setCoachMessage('All valid continents are identified. Your marker is now active—visit every cyan continent before energy runs out.');
-  }, [coachStage, dispatch, feedback, identified, level, paused, phase, progress.settings.reduceMotion, revealedContinent]);
+  }, [coachStage, dispatch, feedback, identified, level, paused, phase, progress.settings.reduceMotion, revealedContinents]);
 
+  // Idle Timer Highlight
   useEffect(() => {
     if (level.id !== 1 || phase !== 'select' || paused || finishedRef.current) return;
+    if (level.id === 1 && coachStage !== null && coachStage <= 2) return; // Skip idle for early tutorial
+    
     const timer = setTimeout(() => {
-      const next = level.optimalTargetOrder.find((cell) => !identified.has(cellKey(cell)));
+      const next = level.optimalTargetOrder.find((cell) => !identified.has(cellKey(cell)) && !revealedContinents.some(r => cellKey(r) === cellKey(cell)));
       if (!next) return;
-      setRevealedContinent(next);
-      setCoachMessage(`Need a nudge? A possible valid continent is glowing lime at row ${next.r + 1}, column ${next.c + 1}. Tap it, then compare both downhill paths.`);
+      setRevealedContinents(prev => [...prev, next]);
+      setCoachMessage(`Need a nudge? A possible valid continent is glowing lime at row ${next.r + 1}, column ${next.c + 1}. Tap it.`);
     }, 12_000);
     return () => clearTimeout(timer);
-  }, [identified, level, paused, phase]);
+  }, [identified, level, paused, phase, coachStage, revealedContinents]);
 
   const move = useCallback((direction: Direction) => {
     if (paused || phase !== 'move' || finishedRef.current) return;
-    const guidedRoute = level.id === 6 || level.id === 16;
-    if (guidedRoute && coachStage === 0) {
+    const guidedRoute = level.id === 16;
+    if (guidedRoute && level.id === 16 && coachStage === 0) {
       feedback('error');
       return;
     }
@@ -261,11 +283,13 @@ function GameLevel({ levelId }: { levelId: number }) {
     setEnergy(nextEnergy);
     setCollected(nextCollected);
     setMovesMade((current) => [...current, direction]);
-    if (revealedContinent && cellKey(revealedContinent) === nextKey) setRevealedContinent(null);
+    
+    setRevealedContinents(prev => prev.filter(c => cellKey(c) !== nextKey));
+    
     if (nextCollected.size === level.targets.length) {
       finishedRef.current = true;
       feedback('target');
-      dispatch({ type: 'complete-level', level: level.id, reward: level.rewardCoins });
+      dispatch({ type: 'complete-level', level: level.id });
       winTimer.current = setTimeout(() => setStatus('won'), progress.settings.reduceMotion ? 240 : 1_350);
       return;
     }
@@ -274,23 +298,70 @@ function GameLevel({ levelId }: { levelId: number }) {
       finishedRef.current = true;
       setStatus('energy');
     }
-  }, [coachStage, collected, dispatch, energy, feedback, level, movesMade.length, paused, phase, position, progress.settings.reduceMotion, revealedContinent, setCoachMessage, setCoachStage, setCollected, setEnergy, setFlowCelebration, setMovesMade, setPosition, setRevealedContinent, setStatus]);
+  }, [coachStage, collected, dispatch, energy, feedback, level, movesMade.length, paused, phase, position, progress.settings.reduceMotion, setCoachMessage, setCoachStage, setCollected, setEnergy, setFlowCelebration, setMovesMade, setPosition, setRevealedContinents, setStatus]);
 
   const useSurveyHint = () => {
-    if (paused) return;
-    if (progress.surveyHints <= 0) {
+    if (paused || hintCooldown) return;
+    const lessonSupply = isLessonHint(level.id, 'survey');
+    if (!lessonSupply && progress.surveyHints <= 0) {
       setHintOffer('survey');
       return;
     }
-    const continent = phase === 'select'
-      ? level.optimalTargetOrder.find((cell) => !identified.has(cellKey(cell)))
-      : nextOptimalContinent(level, collected);
-    if (!continent) return;
-    dispatch({ type: 'spend-hint', hint: 'survey' });
-    setRevealedContinent(continent);
-    if (level.id === 1 && coachStage === 2) {
-      setCoachStage(3);
-      setCoachMessage(`The Target Hint found a valid continent. Tap the lime-highlighted tile at row ${continent.r + 1}, column ${continent.c + 1}.`);
+
+    if (phase === 'select') {
+      // Find the next un-identified target
+      const continent = level.optimalTargetOrder.find((cell) => !identified.has(cellKey(cell)));
+      if (!continent) return;
+
+      if (!lessonSupply) dispatch({ type: 'spend-hint', hint: 'survey' });
+      
+      // Instantly identify it
+      const key = cellKey(continent);
+      const nextIdentified = new Set(identified).add(key);
+      setIdentified(nextIdentified);
+      
+      // Remove it from the idle highlighted state if it was there
+      setRevealedContinents(prev => prev.filter(c => cellKey(c) !== key));
+      feedback('target');
+
+      // Start the 5-second cooldown
+      setHintCooldown(true);
+      setTimeout(() => setHintCooldown(false), 5000);
+
+      if (level.id === 1 && coachStage === 2) {
+        // Skip stage 3 since they no longer need to manually tap it
+        setCoachStage(4);
+        setCoachMessage(continentReason(level, continent));
+      } else {
+        setCoachMessage(continentReason(level, continent));
+      }
+
+      // Check if we immediately won or moved to phase 2
+      if (nextIdentified.size === level.targets.length) {
+        if (level.id <= 5) {
+          finishedRef.current = true;
+          dispatch({ type: 'complete-level', level: level.id });
+          winTimer.current = setTimeout(() => setStatus('won'), progress.settings.reduceMotion ? 180 : 700);
+          return;
+        }
+        setPhase('move');
+        setCoachMessage('All valid continents are identified. Your marker is now active—visit every cyan continent before energy runs out.');
+      }
+    } else {
+      // In move phase, it still just highlights the destination
+      const continent = nextOptimalContinent(level, collected);
+      if (!continent) return;
+
+      if (!lessonSupply) dispatch({ type: 'spend-hint', hint: 'survey' });
+      setRevealedContinents(prev => {
+          if (!prev.some(c => cellKey(c) === cellKey(continent))) {
+              return [...prev, continent];
+          }
+          return prev;
+      });
+      
+      setHintCooldown(true);
+      setTimeout(() => setHintCooldown(false), 5000);
     }
   };
 
@@ -301,13 +372,14 @@ function GameLevel({ levelId }: { levelId: number }) {
       setNotice('wrong-path');
       return;
     }
-    if (progress.trailHints <= 0) {
+    const lessonSupply = isLessonHint(level.id, 'trail');
+    if (!lessonSupply && progress.trailHints <= 0) {
       setHintOffer('trail');
       return;
     }
     const direction = level.optimalMoves[movesMade.length];
     if (!direction) return;
-    dispatch({ type: 'spend-hint', hint: 'trail' });
+    if (!lessonSupply) dispatch({ type: 'spend-hint', hint: 'trail' });
     move(direction);
   };
 
@@ -323,19 +395,8 @@ function GameLevel({ levelId }: { levelId: number }) {
   };
 
   const openHowToPlay = () => router.push('/how-to-play' as Href);
-
-  const watchHeartAd = () => dispatch({ type: 'watch-heart-ad', now: Date.now() });
-
-  const leaveForMenu = () => {
-    setNotice(null);
-    router.replace('/');
-  };
-
-  const watchHintAd = () => {
-    if (!hintOffer) return;
-    dispatch({ type: 'watch-hint-ad', hint: hintOffer });
-    setHintOffer(null);
-  };
+  const heartAd = useRewardedAction(adUnits.hearts, () => dispatch({ type: 'watch-heart-ad', now: Date.now() }));
+  const leaveForMenu = () => { setNotice(null); router.replace('/'); };
 
   const nextLevel = () => {
     if (level.id >= 50) {
@@ -356,15 +417,45 @@ function GameLevel({ levelId }: { levelId: number }) {
   const timeDanger = timeLeft <= 15;
   const timeMinutes = Math.floor(timeLeft / 60);
   const timeDisplay = `${timeMinutes}:${(timeLeft % 60).toString().padStart(2, '0')}`;
-  const firstSuggested = level.id === 1 && coachStage === 0 ? level.optimalTargetOrder[0] : revealedContinent;
+  
+  const firstSuggested = level.id === 1 && coachStage === 0 ? level.optimalTargetOrder[0] : null;
   const nextGuidedDirection = (level.id === 6 || level.id === 16) ? level.optimalMoves[movesMade.length] : undefined;
+  
+  const allValidFound = phase === 'select' && level.optimalTargetOrder.every(t =>
+    identified.has(cellKey(t)) || revealedContinents.some(r => cellKey(r) === cellKey(t))
+  );
+  const surveyDisabled = allValidFound || hintCooldown;
+  const visibleRevealedContinents = useMemo(
+    () => phase === 'move' && revealedContinents.length > 0 ? [revealedContinents[revealedContinents.length - 1]] : revealedContinents,
+    [phase, revealedContinents],
+  );
+
+  // -- Layout Calculations for the Floating Bubble --
+  const boardSize = Math.min(width - 28, 410);
+  const size = level.terrain.length;
+  const gap = size >= 8 ? 2 : size >= 6 ? 3 : 4;
+  const chrome = 22;
+  const cellSize = (boardSize - chrome - (size - 1) * gap) / size;
+
+  const getTileLayout = (cell: Cell | null) => {
+    if (!cell || !uiLayouts['board']) return null;
+    const padding = 10;
+    const headerSpace = 24; 
+    return {
+      x: uiLayouts['board'].x + padding + cell.c * (cellSize + gap),
+      y: uiLayouts['board'].y + padding + headerSpace + cell.r * (cellSize + gap),
+      width: cellSize,
+      height: cellSize
+    };
+  };
+
   const coach = level.id === 1
     ? coachStage === 0
       ? { title: 'Select this valid continent', body: `Tap the lime tile at row ${level.optimalTargetOrder[0].r + 1}, column ${level.optimalTargetOrder[0].c + 1}. Cyan will mean “identified”—it is different from the marker and the gold visited outline.` }
       : coachStage === 1
         ? { title: 'Why that continent works', body: coachMessage ?? '', action: 'NEXT: TRY A HINT', onAction: () => setCoachStage(2) }
         : coachStage === 2
-          ? { title: 'Use your Target Hint', body: 'Tap CONTINENT SURVEY below. You begin with 3 Target Hints; it will reveal another valid square.' }
+          ? { title: 'Use your lesson Survey', body: 'Tap CONTINENT SURVEY below. Lesson Surveys are available throughout level 1 and do not use your saved hint inventory.' }
           : coachStage === 3
             ? { title: 'Tap the highlighted square', body: coachMessage ?? 'The lime beacon marks the continent found by your hint.' }
             : coachStage === 4
@@ -372,17 +463,47 @@ function GameLevel({ levelId }: { levelId: number }) {
               : coachStage === 5
                 ? { title: 'Watch the clock', body: `The TIME card above counts down. This first lesson gives you ${timeDisplay}, much longer than usual, so you can study the grid.`, action: 'I FOUND THE TIMER', onAction: () => setCoachStage(6) }
                 : coachStage === 6
-                  ? { title: 'Every game costs one heart', body: 'Opening a level spends 1 heart. Hearts refill over time, and careful play helps each heart go further.', action: 'CONTINUE LESSON', onAction: () => setCoachStage(7) }
-                  : { title: 'Find the remaining continents', body: coachMessage ?? 'Tap every tile that can reach both colored oceans through same-or-lower heights. If you pause, I will reveal a possible answer.' }
+                  ? { title: 'Every game costs one heart', body: 'Opening a level spends 1 heart. Hearts refill over time, and careful play helps each heart go further.', action: 'CONTINUE LESSON', onAction: () => { setCoachMessage(null); setCoachStage(7); } }
+                  : coachStage === 7
+                    ? { title: 'Track how many are selected', body: `The SELECTED card at the top shows your progress. ${identified.size}/${level.targets.length} means you have identified ${identified.size} of the ${level.targets.length} valid continents in this grid.`, action: 'SELECT THE NEXT CONTINENT', onAction: () => { setCoachMessage(null); setCoachStage(8); } }
+                    : { title: coachMessage?.startsWith('Valid peak') ? 'Continent Validation' : 'Select the next valid continent', body: coachMessage ?? 'Please select the next tile that can reach both colored oceans through same-or-lower heights. Its validation will appear here after you select it.' }
     : level.id === 6
       ? coachStage === 0
-        ? { title: 'Your marker is ready', body: 'The cyan continents are already identified. Move the outlined marker across all of them. Downhill or level moves cost 1 energy; uphill moves cost 2.', action: 'START GUIDED ROUTE', onAction: () => setCoachStage(1) }
-        : { title: 'Follow the energy route', body: coachMessage ?? `Press ${nextGuidedDirection?.toUpperCase()}. The arrows below show the energy cost of changing height.` }
+        ? { title: 'Meet your marker', body: 'The outlined square in the top-left is your marker. Move it across every cyan continent without running out of energy.', action: 'NEXT: LEARN TO MOVE', onAction: () => setCoachStage(1) }
+        : coachStage === 1
+          ? { title: 'Swipe inside the grid', body: 'During normal play, swipe inside the grid to move your marker one tile in that direction. Swipe outside the grid whenever you want to scroll the page.', action: 'NEXT: OPTIONAL ARROWS', onAction: () => setCoachStage(2) }
+          : coachStage === 2
+            ? { title: 'Arrows are optional', body: 'You can tap the arrow controls below instead of swiping. While this explanation is open, swiping on the grid scrolls the page so you can reach and inspect those controls.', action: 'NEXT: TRAIL STEP', onAction: () => setCoachStage(3) }
+            : coachStage === 3
+              ? { title: 'Trail Step', body: 'TRAIL STEP moves your marker one tile along a perfect route. Level 6 provides lesson Trail Steps without using your saved inventory.', action: 'GOT IT', onAction: () => { setCoachMessage(null); setCoachStage(null); } }
+              : null
       : level.id === 16
         ? coachStage === 0
           ? { title: 'Volume 2 changes the rules', body: 'You can no longer identify every continent first. From now on, discover continents by moving the marker while simultaneously finding the optimal path.', action: 'GUIDE ME THROUGH IT', onAction: () => setCoachStage(1) }
           : { title: 'Discover while moving', body: coachMessage ?? `Press ${nextGuidedDirection?.toUpperCase()}. This guided route will reveal every continent without wasting energy.` }
-        : coachMessage ? { title: phase === 'select' ? 'Continent survey' : 'Route update', body: coachMessage } : null;
+        // For all other levels, ONLY show Route Updates during the 'move' phase. Skip validation entirely.
+        : (coachMessage && phase === 'move') ? { title: 'Route update', body: coachMessage } : null;
+  const level1HudCoach = level.id === 1 && coach && coachStage !== null && [1, 4, 5, 6, 7, 8].includes(coachStage);
+  const level1HintCoach = level.id === 1 && coach && coachStage === 2;
+  const level6GridCoach = level.id === 6 && coach && (coachStage === 0 || coachStage === 1);
+  const level6ArrowCoach = level.id === 6 && coach && coachStage === 2;
+  const level6TrailCoach = level.id === 6 && coach && coachStage === 3;
+  const floatingCoach = coach && (
+    (level.id === 1 && (coachStage === 0 || coachStage === 3))
+    || level.id === 16
+  );
+  let bubbleTarget = null;
+  let bubblePos: 'top' | 'bottom' = 'bottom';
+
+  if (floatingCoach) {
+    if (coachStage === 0) {
+      bubbleTarget = getTileLayout(level.optimalTargetOrder[0]);
+      bubblePos = 'top';
+    } else if (coachStage === 3 && revealedContinents.length > 0) {
+      bubbleTarget = getTileLayout(revealedContinents[0]);
+      bubblePos = 'top';
+    }
+  }
 
   return (
     <View style={[styles.root, { backgroundColor: theme.background }]}>
@@ -393,33 +514,56 @@ function GameLevel({ levelId }: { levelId: number }) {
         contentContainerStyle={[styles.content, { paddingTop: insets.top + 8, paddingBottom: insets.bottom + 18 }]}
       >
         <View style={styles.topBar}>
-          <Pressable accessibilityRole="button" accessibilityLabel="Leave level" onPress={() => setNotice('exit')} style={styles.roundButton}><X size={20} color={colors.ink} /></Pressable>
+          <Pressable accessibilityRole="button" accessibilityLabel="Leave level" onPress={() => setNotice('exit')} style={({ pressed }) => [styles.roundButton, pressed && styles.roundButtonPressed]}><X size={20} color={colors.ink} /></Pressable>
           <View style={styles.titleBlock}><Text style={styles.levelLabel}>LEVEL {level.id.toString().padStart(2, '0')} · {level.terrain.length}×{level.terrain.length}</Text><Text style={styles.levelTitle}>{level.title}</Text></View>
-          <Pressable accessibilityRole="button" accessibilityLabel="Open field guide" onPress={() => setHelpVisible(true)} style={styles.roundButton}><HelpCircle size={20} color={colors.purple} /></Pressable>
+          <Pressable accessibilityRole="button" accessibilityLabel="Open field guide" onPress={() => setHelpVisible(true)} style={({ pressed }) => [styles.roundButton, pressed && styles.roundButtonPressed]}><HelpCircle size={20} color={colors.purple} /></Pressable>
         </View>
 
         <View style={styles.hud}>
-          <HudItem Icon={phase === 'select' ? Heart : Zap} label={phase === 'select' ? 'LEVEL COST' : 'ENERGY'} value={phase === 'select' ? '1 HEART' : energy} tint={phase === 'select' ? colors.heart : colors.purple} danger={phase === 'move' && energy <= 3} />
-          <HudItem Icon={Target} label={phase === 'select' ? 'SELECTED' : 'VISITED'} value={`${phase === 'select' ? identified.size : collected.size}/${level.targets.length}`} tint={phase === 'select' ? '#0891B2' : colors.gold} />
-          <HudItem Icon={Clock3} label="TIME" value={timeDisplay} tint={colors.atlantic} danger={timeDanger} />
+          <View style={{ flex: 1 }} onLayout={setUiLayout('heartCard')}>
+            <HudItem Icon={phase === 'select' ? Heart : Zap} label={phase === 'select' ? 'LEVEL COST' : 'ENERGY'} value={phase === 'select' ? '1 HEART' : energy} tint={phase === 'select' ? colors.heart : colors.purple} danger={phase === 'move' && energy <= 3} />
+          </View>
+          <View style={{ flex: 1 }}>
+            <HudItem Icon={Target} label={phase === 'select' ? 'SELECTED' : 'VISITED'} value={`${phase === 'select' ? identified.size : collected.size}/${level.targets.length}`} tint={phase === 'select' ? '#0891B2' : colors.gold} />
+          </View>
+          <View style={{ flex: 1 }} onLayout={setUiLayout('timeCard')}>
+            <HudItem Icon={Clock3} label="TIME" value={timeDisplay} tint={colors.atlantic} danger={timeDanger} />
+          </View>
         </View>
         {phase === 'move' ? <View style={styles.energyTrack}><View style={[styles.energyFill, { width: `${energyPercent}%` }, energy <= 3 && styles.energyDanger]} /></View> : null}
 
-        {coach ? <CoachCard {...coach} /> : null}
+        {level1HudCoach && coach ? (
+          <CoachBubble
+            {...coach}
+            inline
+            pointer={coachStage === 5 || coachStage === 6 || coachStage === 7 ? 'up' : 'none'}
+            pointerAlign={coachStage === 5 ? 'right' : coachStage === 6 ? 'left' : 'center'}
+          />
+        ) : null}
+        {level6GridCoach && coach ? <CoachBubble {...coach} inline pointer="down" pointerAlign={coachStage === 0 ? 'left' : 'center'} /> : null}
 
-        <TerrainBoard level={level} position={position} collected={collected} identified={identified} markerColor={markerColor} palette={tilePalette.colors} pacificColor={theme.pacific} atlanticColor={theme.atlantic} revealedContinent={phase === 'move' ? revealedContinent : null} suggestedContinent={phase === 'select' ? firstSuggested : null} flowCelebration={flowCelebration} reduceMotion={progress.settings.reduceMotion} showMarker={phase === 'move'} onCellPress={phase === 'select' ? selectContinent : undefined} onSwipe={move} onGestureActive={setBoardGestureActive} />
+        <View onLayout={setUiLayout('board')}>
+          <TerrainBoard level={level} position={position} collected={collected} identified={identified} markerColor={markerColor} palette={tilePalette.colors} pacificColor={theme.pacific} atlanticColor={theme.atlantic} revealedContinents={visibleRevealedContinents} suggestedContinent={phase === 'select' ? firstSuggested : null} flowCelebration={flowCelebration} reduceMotion={progress.settings.reduceMotion} showMarker={phase === 'move'} swipeEnabled={!(level.id === 6 && coachStage === 2)} onCellPress={phase === 'select' ? selectContinent : undefined} onSwipe={move} onGestureActive={setBoardGestureActive} />
+        </View>
 
         {phase === 'move' ? <View style={styles.legendRow}>
           <View style={styles.legendPill}><ArrowDown size={13} color={colors.pacific} /><Text style={styles.legendText}>downhill <Text style={styles.legendBold}>−1</Text></Text></View>
           <View style={styles.legendPill}><ArrowUp size={13} color={colors.pink} /><Text style={styles.legendText}>uphill <Text style={styles.legendBold}>−2</Text></Text></View>
-        </View> : <View style={styles.selectionLegend}><View style={styles.cyanSwatch} /><Text style={styles.selectionLegendText}>Cyan = valid continent selected</Text></View>}
+        </View> : <View style={styles.selectionLegend}><View style={styles.cyanSwatch} /><Text style={styles.selectionLegendText}>Select all Valid Continents in the grid!!</Text></View>}
 
-        {revealedContinent ? <View style={[styles.hintBanner, phase === 'select' && styles.selectionHintBanner]}><Target size={15} color={phase === 'select' ? '#4D7C0F' : colors.gold} /><Text style={[styles.hintBannerText, phase === 'select' && styles.selectionHintText]}>{phase === 'select' ? 'Lime beacon: tap this valid continent' : 'Gold beacon: next continent in the perfect route'}</Text></View> : null}
+        {revealedContinents.length > 0 ? <View style={[styles.hintBanner, phase === 'select' && styles.selectionHintBanner]}><Target size={15} color={phase === 'select' ? '#4D7C0F' : colors.gold} /><Text style={[styles.hintBannerText, phase === 'select' && styles.selectionHintText]}>{phase === 'select' ? 'Lime beacon: tap this valid continent' : 'Gold beacon: next continent in the perfect route'}</Text></View> : null}
+
+        {level1HintCoach && coach ? <CoachBubble {...coach} inline pointer="down" pointerAlign="left" /> : null}
+        {level6TrailCoach && coach ? <CoachBubble {...coach} inline pointer="down" pointerAlign="right" /> : null}
 
         <View style={styles.hintTools}>
-          <HintButton Icon={Target} title="CONTINENT SURVEY" body="Reveal next continent" count={progress.surveyHints} tint={colors.gold} onPress={useSurveyHint} />
-          {phase === 'move' ? <HintButton Icon={Footprints} title="TRAIL STEP" body="Move one perfect tile" count={progress.trailHints} tint={colors.purple} onPress={useTrailHint} /> : null}
+          <View style={{ flex: 1 }} onLayout={setUiLayout('surveyHint')}>
+            <HintButton Icon={Target} title="CONTINENT SURVEY" body={isLessonHint(level.id, 'survey') ? 'Free lesson supply' : 'Reveal next continent'} count={isLessonHint(level.id, 'survey') ? '∞' : progress.surveyHints} tint={colors.gold} onPress={useSurveyHint} disabled={surveyDisabled} />
+          </View>
+          {phase === 'move' ? <View style={{ flex: 1 }}><HintButton Icon={Footprints} title="TRAIL STEP" body={isLessonHint(level.id, 'trail') ? 'Free lesson supply' : 'Move one perfect tile'} count={isLessonHint(level.id, 'trail') ? '∞' : progress.trailHints} tint={colors.purple} onPress={useTrailHint} /></View> : null}
         </View>
+
+        {level6ArrowCoach && coach ? <CoachBubble {...coach} inline pointer="down" /> : null}
 
         {phase === 'move' ? <View style={styles.controls}>
           <View style={styles.controlLabel}><Text style={styles.controlLabelText}>MOVE</Text></View>
@@ -430,67 +574,28 @@ function GameLevel({ levelId }: { levelId: number }) {
           </View>
           <View style={styles.swipeCopy}><Text style={styles.swipeTitle}>SWIPE</Text><Text style={styles.swipeBody}>or use arrows</Text></View>
         </View> : null}
+        
+        {floatingCoach && coach ? <CoachBubble {...coach} target={bubbleTarget} position={bubblePos} /> : null}
       </ScrollView>
 
       <TutorialModal visible={tutorialVisible} levelId={level.id} onClose={closeTutorial} onOpenHowToPlay={openHowToPlay} />
       <TutorialModal visible={helpVisible} levelId={level.id} onClose={() => setHelpVisible(false)} onOpenHowToPlay={openHowToPlay} />
-      <NoticeModal
-        visible={notice === 'exit'}
-        eyebrow="EXPEDITION IN PROGRESS"
-        title="Leave this level?"
-        body="The heart used to start this level will not be returned. You will not lose another heart by leaving."
-        icon={<Heart size={29} color={colors.heart} fill={colors.heart} />}
-        iconBackground="#FFE4E6"
-        primary={{ label: 'KEEP PLAYING', onPress: () => setNotice(null) }}
-        secondary={{ label: 'GO TO MENU', onPress: leaveForMenu }}
-        onRequestClose={() => setNotice(null)}
-      />
-      <NoticeModal
-        visible={notice === 'wrong-path'}
-        eyebrow="TRAIL STEP SAVED"
-        title="Restart to use this hint"
-        body="You have already left the perfect route. Restart the level and use Trail Step before making a different move. Your hint was not deducted."
-        icon={<Footprints size={28} color={colors.purple} />}
-        iconBackground="#EDE9FE"
-        primary={{ label: 'GOT IT', onPress: () => setNotice(null) }}
-        onRequestClose={() => setNotice(null)}
-      />
-      <NoticeModal
-        visible={hintOffer !== null}
-        eyebrow="HINT SUPPLY"
-        title={`${hintOffer ? hintProducts[hintOffer].name : 'Hint'} is empty`}
-        body="Watch one rewarded ad for a hint now, or visit Supplies to buy hint bundles with coins or diamonds."
-        icon={hintOffer === 'trail' ? <Footprints size={28} color={colors.purple} /> : <Target size={28} color={colors.gold} />}
-        iconBackground={hintOffer === 'trail' ? '#EDE9FE' : '#FEF3C7'}
-        primary={{ label: 'WATCH AD · +1 HINT', onPress: watchHintAd }}
-        secondary={{ label: 'OPEN SUPPLIES', onPress: () => { setHintOffer(null); router.push('/shop'); } }}
-        onRequestClose={() => setHintOffer(null)}
-      />
-      <ResultModal status={status} level={level.id} reward={level.rewardCoins} hearts={progress.hearts} onWatchHeartAd={watchHeartAd} onRestart={restart} onMap={() => router.replace('/levels')} onNext={nextLevel} />
+      <NoticeModal visible={level6IntroVisible} eyebrow="TUTORIAL SETUP" title="Continents are pre-marked" body="For this lesson, we already marked every valid continent in cyan. Next, you will learn how to use the marker, swipe across the grid, and follow an energy-efficient route." icon={<Target size={29} color="#0891B2" />} iconBackground="#CFFAFE" primary={{ label: 'SHOW ME THE MARKER', onPress: () => setLevel6IntroVisible(false) }} onRequestClose={() => setLevel6IntroVisible(false)} />
+      <NoticeModal visible={notice === 'exit'} eyebrow="EXPEDITION IN PROGRESS" title="Leave this level?" body="The heart used to start this level will not be returned. You will not lose another heart by leaving." icon={<Heart size={29} color={colors.heart} fill={colors.heart} />} iconBackground="#FFE4E6" primary={{ label: 'KEEP PLAYING', onPress: () => setNotice(null) }} secondary={{ label: 'GO TO MENU', onPress: leaveForMenu }} onRequestClose={() => setNotice(null)} />
+      <NoticeModal visible={notice === 'wrong-path'} eyebrow="TRAIL STEP SAVED" title="Restart to use this hint" body="You have already left the perfect route. Restart the level and use Trail Step before making a different move. Your hint was not deducted." icon={<Footprints size={28} color={colors.purple} />} iconBackground="#EDE9FE" primary={{ label: 'GOT IT', onPress: () => setNotice(null) }} onRequestClose={() => setNotice(null)} />
+      <NoticeModal visible={hintOffer !== null} eyebrow="HINT SUPPLY" title={`${hintOffer ? hintProducts[hintOffer].name : 'Hint'} is empty`} body={hintOffer ? `This hint costs ${hintProducts[hintOffer].diamondPrice} diamond${hintProducts[hintOffer].diamondPrice === 1 ? '' : 's'} or ${hintProducts[hintOffer].adsRequired} verified rewarded ads. Continue in Supplies to build progress.` : ''} icon={hintOffer === 'trail' ? <Footprints size={28} color={colors.purple} /> : <Target size={28} color={colors.gold} />} iconBackground={hintOffer === 'trail' ? '#EDE9FE' : '#FEF3C7'} primary={{ label: 'OPEN SUPPLIES', onPress: () => { setHintOffer(null); router.push('/shop'); } }} onRequestClose={() => setHintOffer(null)} />
+      <ResultModal status={status} level={level.id} reward={level.rewardCoins} hearts={progress.hearts} onWatchHeartAd={heartAd.showAd} onRestart={restart} onMap={() => router.replace('/levels')} onNext={nextLevel} />
     </View>
   );
 }
 
-function HintButton({ Icon, title, body, count, tint, onPress }: { Icon: typeof Target; title: string; body: string; count: number; tint: string; onPress: () => void }) {
+function HintButton({ Icon, title, body, count, tint, onPress, disabled }: { Icon: typeof Target; title: string; body: string; count: number | string; tint: string; onPress: () => void; disabled?: boolean }) {
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={`${title}, ${count} available`} onPress={onPress} style={({ pressed }) => [styles.hintTool, pressed && styles.pressed]}>
+    <Pressable disabled={disabled} accessibilityRole="button" accessibilityLabel={`${title}, ${count} available`} onPress={onPress} style={({ pressed }) => [styles.hintTool, pressed && styles.pressed, disabled && { opacity: 0.5 }]}>
       <View style={[styles.hintToolIcon, { backgroundColor: `${tint}18` }]}><Icon size={19} color={tint} /></View>
       <View style={styles.hintToolCopy}><Text style={styles.hintToolTitle}>{title}</Text><Text style={styles.hintToolBody}>{body}</Text></View>
       <View style={[styles.hintCount, { borderColor: `${tint}55` }]}><Text style={[styles.hintCountText, { color: tint }]}>{count}</Text></View>
     </Pressable>
-  );
-}
-
-function CoachCard({ title, body, action, onAction }: { title: string; body: string; action?: string; onAction?: () => void }) {
-  return (
-    <View accessibilityLiveRegion="polite" style={styles.coachCard}>
-      <View style={styles.coachIcon}><Sparkles size={18} color={colors.purple} /></View>
-      <View style={styles.coachCopy}>
-        <Text style={styles.coachTitle}>{title}</Text>
-        <Text style={styles.coachBody}>{body}</Text>
-        {action && onAction ? <Pressable accessibilityRole="button" onPress={onAction} style={({ pressed }) => [styles.coachAction, pressed && styles.pressed]}><Text style={styles.coachActionText}>{action}</Text></Pressable> : null}
-      </View>
-    </View>
   );
 }
 
@@ -523,7 +628,7 @@ function ResultModal({ status, level, reward, hearts, onWatchHeartAd, onRestart,
             <Text style={styles.primaryResultText}>{offerAd ? 'WATCH AD TO GET A HEART' : won ? (level === 50 ? 'VIEW MAP' : 'NEXT LEVEL · 1 HEART') : 'RESTART · 1 HEART'}</Text>
           </Pressable>
           {offerAd ? <Text style={styles.adHelp}>Or wait for the 10-minute heart refill.</Text> : null}
-          <Pressable accessibilityRole="button" accessibilityLabel="Return to map" onPress={onMap} style={styles.secondaryResult}><Text style={styles.secondaryResultText}>RETURN TO MAP</Text></Pressable>
+          <Pressable accessibilityRole="button" accessibilityLabel="Return to map" onPress={onMap} style={({ pressed }) => [styles.secondaryResult, pressed && styles.pressed]}><Text style={styles.secondaryResultText}>RETURN TO MAP</Text></Pressable>
         </View>
       </View>
     </Modal>
@@ -535,6 +640,7 @@ const styles = StyleSheet.create({
   content: { paddingHorizontal: 14, gap: 12 },
   topBar: { minHeight: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   roundButton: { width: 43, height: 43, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.background, borderWidth: 1, borderColor: colors.line },
+  roundButtonPressed: { backgroundColor: '#EDE9FE', borderColor: '#C4B5FD', transform: [{ scale: 0.92 }] },
   titleBlock: { alignItems: 'center' },
   levelLabel: { color: colors.muted, fontFamily: fonts.bold, fontSize: 8, letterSpacing: 1.3 },
   levelTitle: { color: colors.ink, fontFamily: fonts.bold, fontSize: 19, letterSpacing: -0.5, paddingTop: 2 },
@@ -545,13 +651,6 @@ const styles = StyleSheet.create({
   energyTrack: { height: 3, borderRadius: 2, backgroundColor: colors.line, overflow: 'hidden', marginHorizontal: 5, marginTop: -8 },
   energyFill: { height: '100%', backgroundColor: colors.purple },
   energyDanger: { backgroundColor: colors.danger },
-  coachCard: { minHeight: 88, padding: 13, flexDirection: 'row', alignItems: 'flex-start', gap: 11, borderRadius: 22, borderCurve: 'continuous', backgroundColor: '#F5F3FF', borderWidth: 1, borderColor: '#C4B5FD' },
-  coachIcon: { width: 38, height: 38, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.white },
-  coachCopy: { flex: 1, gap: 4 },
-  coachTitle: { color: colors.ink, fontFamily: fonts.bold, fontSize: 12 },
-  coachBody: { color: colors.muted, fontFamily: fonts.regular, fontSize: 9, lineHeight: 14 },
-  coachAction: { alignSelf: 'flex-start', minHeight: 32, marginTop: 4, paddingHorizontal: 12, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.purple },
-  coachActionText: { color: colors.white, fontFamily: fonts.bold, fontSize: 7, letterSpacing: 0.8 },
   legendRow: { flexDirection: 'row', gap: 8, justifyContent: 'center' },
   legendPill: { height: 31, flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 12, borderRadius: 16, backgroundColor: colors.background },
   legendText: { color: colors.muted, fontFamily: fonts.medium, fontSize: 9 },

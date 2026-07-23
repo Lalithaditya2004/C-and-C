@@ -41,7 +41,7 @@
       }
     ],
     "minimumEnergy": 8,
-    "timeLimit": 60,
+    "timeLimit": 150,
     "optimalMoves": [
       "down",
       "down",

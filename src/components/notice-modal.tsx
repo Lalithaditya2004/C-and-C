@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { X } from 'lucide-react-native';
 
 import { colors, fonts } from '@/theme';
 
@@ -39,6 +40,18 @@ export function NoticeModal({
     <Modal visible={visible} transparent statusBarTranslucent animationType="fade" onRequestClose={onRequestClose ?? secondary?.onPress ?? primary.onPress}>
       <View style={styles.backdrop}>
         <View style={styles.card}>
+          {/* Close Button added here */}
+          {onRequestClose ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Close modal"
+              onPress={onRequestClose}
+              style={({ pressed }) => [styles.closeButton, pressed && styles.pressed]}
+            >
+              <X size={22} color={colors.muted} />
+            </Pressable>
+          ) : null}
+
           <View style={[styles.icon, { backgroundColor: iconBackground }]}>{icon}</View>
           <Text style={styles.eyebrow}>{eyebrow}</Text>
           <Text style={styles.title}>{title}</Text>
@@ -73,6 +86,7 @@ export function NoticeModal({
 const styles = StyleSheet.create({
   backdrop: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 22, backgroundColor: 'rgba(15,23,42,0.76)' },
   card: { width: '100%', maxWidth: 390, alignItems: 'center', padding: 25, borderRadius: 32, borderCurve: 'continuous', backgroundColor: colors.surface, boxShadow: '0 30px 72px rgba(0,0,0,0.34)' },
+  closeButton: { position: 'absolute', top: 18, right: 18, zIndex: 10, padding: 6, borderRadius: 16 },
   icon: { width: 66, height: 66, borderRadius: 23, alignItems: 'center', justifyContent: 'center' },
   eyebrow: { color: colors.purple, fontFamily: fonts.bold, fontSize: 9, letterSpacing: 1.5, paddingTop: 16 },
   title: { color: colors.ink, fontFamily: fonts.bold, fontSize: 25, lineHeight: 30, letterSpacing: -0.7, textAlign: 'center', paddingTop: 5 },

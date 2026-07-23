@@ -1,11 +1,13 @@
 import { Compass, House, Settings2, ShoppingBag } from 'lucide-react-native';
 import { Tabs } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { colors, fonts } from '@/theme';
 
 const icons = { index: House, levels: Compass, shop: ShoppingBag, settings: Settings2 };
 
 export default function TabsLayout() {
+  const insets = useSafeAreaInsets();
   return (
     <Tabs
       detachInactiveScreens
@@ -13,7 +15,7 @@ export default function TabsLayout() {
         const Icon = icons[route.name as keyof typeof icons] ?? House;
         return {
           headerShown: false,
-          animation: 'shift',
+          animation: 'fade',
           lazy: true,
           freezeOnBlur: true,
           sceneStyle: { backgroundColor: colors.background },
@@ -25,7 +27,7 @@ export default function TabsLayout() {
             position: 'absolute',
             left: 18,
             right: 18,
-            bottom: 12,
+            bottom: Math.max(insets.bottom, 12),
             height: 72,
             paddingTop: 9,
             paddingBottom: 8,

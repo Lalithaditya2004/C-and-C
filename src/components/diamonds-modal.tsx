@@ -32,7 +32,7 @@ export function DiamondsModal({ visible, onClose }: { visible: boolean; onClose:
           <View style={styles.icon}><Diamond size={31} color={colors.diamond} /></View>
           <Text style={styles.eyebrow}>EXPLORER DIAMONDS</Text>
           <Text style={styles.title}>{progress.diamonds.toLocaleString()} diamonds</Text>
-          <Text style={styles.body}>Complete the rewarded-ad streak to earn diamonds for hint bundles.</Text>
+          <Text style={styles.body}>Complete five rewarded ads to earn exactly one premium diamond.</Text>
 
           <View style={[styles.streakCard, rewardEarned && styles.earnedCard]}>
             <View style={styles.streakHeader}>
@@ -56,7 +56,7 @@ export function DiamondsModal({ visible, onClose }: { visible: boolean; onClose:
             <View style={styles.amountPill}><Diamond size={13} color={colors.diamond} /><Text style={styles.amount}>+{DIAMOND_AD_REWARD}</Text></View>
           </Pressable>
 
-          <Pressable accessibilityRole="button" onPress={close} style={styles.close}><Text style={styles.closeText}>CLOSE</Text></Pressable>
+          <Pressable accessibilityRole="button" onPress={close} style={({ pressed }) => [styles.close, pressed && styles.pressed]}><Text style={styles.closeText}>CLOSE</Text></Pressable>
         </View>
       </View>
     </Modal>

@@ -40,17 +40,17 @@ The generated JSON includes the terrain, continents, exact energy, time limit, o
 - 10-heart maximum; starting or restarting costs one heart.
 - One heart regenerates every real-time 10 minutes, including while the app is closed.
 - One rewarded ad immediately restores one heart.
-- Five rewarded-ad completions grant 5 diamonds.
+- Five verified rewarded-ad completions grant exactly 1 diamond.
 - `Continent Survey` reveals the next continent in the optimal visit order.
 - `Trail Step` moves the marker one tile along the stored perfect route. It refuses to charge the hint if the player has already left that route.
-- Both hint types can be earned through one rewarded ad or bought in coin and diamond bundles.
-- The shop contains 50 marker colors, 25 light-compatible full-app themes, and 15 gameplay tile palettes, with prices increasing by rarity.
+- A Survey requires 5 rewarded ads or 1 diamond; a Trail Step requires 10 rewarded ads or 2 diamonds.
+- The shop contains 40 standard coin markers, 10 exotic diamond-only markers, 25 diamond-only full-app themes, and 15 diamond-only gameplay tile palettes (including defaults).
 - Completing all 50 levels from a fresh save funds exactly 50% ownership of the 90-item cosmetic catalog when buying the least expensive items first.
 - The coin counter opens an ad-reward sheet. One ad grants 8 coins, so the least expensive cosmetic requires 10 ads.
 - The discreet `DEV` switch at the top of Levels unlocks all 50 expeditions.
 - Level 1 opens the contextual lesson. The help button pauses any level and opens the swipeable guide, with a link to the dedicated How to Play screen.
 
-The rewarded-ad controls currently simulate successful ad completion. Connect the coin, hint, diamond, and heart reward actions to your production ad provider and grant rewards only from its verified completion callback.
+Rewarded currency and supplies are granted only from the Google Mobile Ads earned-reward callback. See `ECONOMY.md` for the exact level reward map and pricing contract.
 
 ## Gameplay feedback
 

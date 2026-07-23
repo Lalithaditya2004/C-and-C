@@ -5,6 +5,11 @@ import {
   DEFAULT_MARKER,
   DEFAULT_THEME,
   DEFAULT_TILE_PALETTE,
+  getMarker,
+  getTheme,
+  getTilePalette,
+  hintProducts,
+  levelCoinReward,
   type HintKind,
   type MarkerStyle,
   type ThemeStyle,
@@ -28,6 +33,8 @@ export type GameProgress = {
   coins: number;
   diamonds: number;
   adProgress: number;
+  surveyAdProgress: number;
+  trailAdProgress: number;
   surveyHints: number;
   trailHints: number;
   completedLevels: number[];
@@ -45,10 +52,12 @@ export type GameProgress = {
 export const createDefaultProgress = (): GameProgress => ({
   hearts: MAX_HEARTS,
   heartAnchor: Date.now(),
-  coins: 240,
+  coins: 0,
   diamonds: 0,
   adProgress: 0,
-  surveyHints: 3,
+  surveyAdProgress: 0,
+  trailAdProgress: 0,
+  surveyHints: 2,
   trailHints: 1,
   completedLevels: [],
   tutorialLevelsSeen: [],
@@ -62,33 +71,31 @@ export const createDefaultProgress = (): GameProgress => ({
   settings: { sound: true, haptics: true, reduceMotion: false },
 });
 
-type HintCurrency = 'coins' | 'diamonds';
-
 export type ProgressAction =
   | { type: 'tick'; now: number }
   | { type: 'spend-heart'; now: number }
-  | { type: 'complete-level'; level: number; reward: number }
+  | { type: 'complete-level'; level: number }
   | { type: 'spend-diamond' }
   | { type: 'watch-diamond-ad' }
   | { type: 'watch-heart-ad'; now: number }
   | { type: 'watch-coin-ad' }
   | { type: 'watch-hint-ad'; hint: HintKind }
   | { type: 'spend-hint'; hint: HintKind }
-  | { type: 'buy-hints'; hint: HintKind; currency: HintCurrency; price: number; quantity: number }
+  | { type: 'buy-hint'; hint: HintKind }
   | { type: 'see-tutorial'; level: number }
   | { type: 'toggle-developer-mode' }
   | { type: 'toggle-setting'; key: keyof GameSettings }
-  | { type: 'buy-marker'; marker: MarkerStyle; price: number }
+  | { type: 'buy-marker'; marker: MarkerStyle }
   | { type: 'select-marker'; marker: MarkerStyle }
-  | { type: 'buy-theme'; theme: ThemeStyle; price: number }
+  | { type: 'buy-theme'; theme: ThemeStyle }
   | { type: 'select-theme'; theme: ThemeStyle }
-  | { type: 'buy-tile-palette'; palette: TilePaletteStyle; price: number }
+  | { type: 'buy-tile-palette'; palette: TilePaletteStyle }
   | { type: 'select-tile-palette'; palette: TilePaletteStyle }
   | { type: 'reset' };
 
 export function regenerateHearts(state: GameProgress, now: number): GameProgress {
   if (state.hearts >= MAX_HEARTS) {
-    return state.heartAnchor === now ? state : { ...state, heartAnchor: now };
+    return state;
   }
   const elapsed = Math.max(0, now - state.heartAnchor);
   const gained = Math.floor(elapsed / HEART_REGEN_MS);
@@ -119,10 +126,14 @@ export function progressReducer(state: GameProgress, action: ProgressAction): Ga
       };
     }
     case 'complete-level':
-      if (state.completedLevels.includes(action.level)) return state;
+      if (
+        levelCoinReward(action.level) === 0
+        || state.completedLevels.includes(action.level)
+        || (action.level > 1 && !state.completedLevels.includes(action.level - 1))
+      ) return state;
       return {
         ...state,
-        coins: state.coins + action.reward,
+        coins: state.coins + levelCoinReward(action.level),
         completedLevels: [...state.completedLevels, action.level].sort((a, b) => a - b),
       };
     case 'spend-diamond':
@@ -143,20 +154,25 @@ export function progressReducer(state: GameProgress, action: ProgressAction): Ga
     case 'watch-coin-ad':
       return { ...state, coins: state.coins + COIN_AD_REWARD };
     case 'watch-hint-ad': {
-      const key = hintInventoryKey(action.hint);
-      return { ...state, [key]: state[key] + 1 };
+      const inventoryKey = hintInventoryKey(action.hint);
+      const progressKey = action.hint === 'survey' ? 'surveyAdProgress' : 'trailAdProgress';
+      const nextProgress = state[progressKey] + 1;
+      return nextProgress >= hintProducts[action.hint].adsRequired
+        ? { ...state, [progressKey]: 0, [inventoryKey]: state[inventoryKey] + 1 }
+        : { ...state, [progressKey]: nextProgress };
     }
     case 'spend-hint': {
       const key = hintInventoryKey(action.hint);
       return state[key] > 0 ? { ...state, [key]: state[key] - 1 } : state;
     }
-    case 'buy-hints': {
+    case 'buy-hint': {
       const key = hintInventoryKey(action.hint);
-      if (action.price < 0 || action.quantity <= 0 || state[action.currency] < action.price) return state;
+      const price = hintProducts[action.hint].diamondPrice;
+      if (state.diamonds < price) return state;
       return {
         ...state,
-        [action.currency]: state[action.currency] - action.price,
-        [key]: state[key] + action.quantity,
+        diamonds: state.diamonds - price,
+        [key]: state[key] + 1,
       };
     }
     case 'see-tutorial':
@@ -167,34 +183,40 @@ export function progressReducer(state: GameProgress, action: ProgressAction): Ga
       return { ...state, developerMode: !state.developerMode };
     case 'toggle-setting':
       return { ...state, settings: { ...state.settings, [action.key]: !state.settings[action.key] } };
-    case 'buy-marker':
-      if (state.coins < action.price || state.ownedMarkers.includes(action.marker)) return state;
+    case 'buy-marker': {
+      const offer = getMarker(action.marker);
+      if (offer.id !== action.marker || state[offer.currency] < offer.price || state.ownedMarkers.includes(action.marker)) return state;
       return {
         ...state,
-        coins: state.coins - action.price,
+        [offer.currency]: state[offer.currency] - offer.price,
         ownedMarkers: [...state.ownedMarkers, action.marker],
         selectedMarker: action.marker,
       };
+    }
     case 'select-marker':
       return state.ownedMarkers.includes(action.marker) ? { ...state, selectedMarker: action.marker } : state;
-    case 'buy-theme':
-      if (state.coins < action.price || state.ownedThemes.includes(action.theme)) return state;
+    case 'buy-theme': {
+      const offer = getTheme(action.theme);
+      if (offer.id !== action.theme || state.diamonds < offer.price || state.ownedThemes.includes(action.theme)) return state;
       return {
         ...state,
-        coins: state.coins - action.price,
+        diamonds: state.diamonds - offer.price,
         ownedThemes: [...state.ownedThemes, action.theme],
         selectedTheme: action.theme,
       };
+    }
     case 'select-theme':
       return state.ownedThemes.includes(action.theme) ? { ...state, selectedTheme: action.theme } : state;
-    case 'buy-tile-palette':
-      if (state.coins < action.price || state.ownedTilePalettes.includes(action.palette)) return state;
+    case 'buy-tile-palette': {
+      const offer = getTilePalette(action.palette);
+      if (offer.id !== action.palette || state.diamonds < offer.price || state.ownedTilePalettes.includes(action.palette)) return state;
       return {
         ...state,
-        coins: state.coins - action.price,
+        diamonds: state.diamonds - offer.price,
         ownedTilePalettes: [...state.ownedTilePalettes, action.palette],
         selectedTilePalette: action.palette,
       };
+    }
     case 'select-tile-palette':
       return state.ownedTilePalettes.includes(action.palette) ? { ...state, selectedTilePalette: action.palette } : state;
     case 'reset':

@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { Image, StyleSheet, Text, View } from 'react-native';
+import { memo, useEffect, useState } from 'react';
+import { Image, InteractionManager, StyleSheet, Text, View } from 'react-native';
 import {
   NativeAd,
   NativeAdView,
@@ -10,24 +10,31 @@ import {
 
 import { colors, fonts } from '@/theme';
 
-export function NativeAdCard({ unitId, compact = false }: { unitId: string; compact?: boolean }) {
+export const NativeAdCard = memo(function NativeAdCard({ unitId, compact = false, loadDelay = 0 }: { unitId: string; compact?: boolean; loadDelay?: number }) {
   const [nativeAd, setNativeAd] = useState<NativeAd | null>(null);
 
   useEffect(() => {
     let active = true;
     let loadedAd: NativeAd | null = null;
-    NativeAd.createForAdRequest(unitId, { requestNonPersonalizedAdsOnly: true })
-      .then((ad) => {
-        loadedAd = ad;
-        if (active) setNativeAd(ad);
-        else ad.destroy();
-      })
-      .catch(() => undefined);
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const task = InteractionManager.runAfterInteractions(() => {
+      timer = setTimeout(() => {
+        NativeAd.createForAdRequest(unitId, { requestNonPersonalizedAdsOnly: true })
+          .then((ad) => {
+            loadedAd = ad;
+            if (active) setNativeAd(ad);
+            else ad.destroy();
+          })
+          .catch(() => undefined);
+      }, loadDelay);
+    });
     return () => {
       active = false;
+      task.cancel();
+      if (timer) clearTimeout(timer);
       loadedAd?.destroy();
     };
-  }, [unitId]);
+  }, [loadDelay, unitId]);
 
   if (!nativeAd) return null;
 
@@ -55,7 +62,7 @@ export function NativeAdCard({ unitId, compact = false }: { unitId: string; comp
       </NativeAsset>
     </NativeAdView>
   );
-}
+});
 
 const styles = StyleSheet.create({
   card: { gap: 10, padding: 14, borderRadius: 24, overflow: 'hidden', backgroundColor: 'rgba(255,255,255,0.92)', borderWidth: 1, borderColor: colors.white },

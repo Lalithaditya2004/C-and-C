@@ -1,6 +1,6 @@
 import { Check, Coins, Diamond, Footprints, Heart, Palette, Play, Sparkles, Target } from 'lucide-react-native';
 import { useEffect, useMemo, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { InteractionManager, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { NoticeModal } from '@/components/notice-modal';
 import { ResourceBar } from '@/components/resource-bar';
@@ -28,7 +28,7 @@ export function ShopScreen() {
   const { progress, dispatch } = useGameState();
   const [notice, setNotice] = useState<ShopNotice>(null);
   const [catalogTab, setCatalogTab] = useState<CatalogTab>('markers');
-  const [catalogRenderLimit, setCatalogRenderLimit] = useState(12);
+  const [catalogRenderLimit, setCatalogRenderLimit] = useState(6);
   const ownedMarkers = useMemo(() => new Set(progress.ownedMarkers), [progress.ownedMarkers]);
   const ownedThemes = useMemo(() => new Set(progress.ownedThemes), [progress.ownedThemes]);
   const ownedTilePalettes = useMemo(() => new Set(progress.ownedTilePalettes), [progress.ownedTilePalettes]);
@@ -44,13 +44,18 @@ export function ShopScreen() {
         return next;
       });
     };
-    timer = setTimeout(addBatch, 320);
-    return () => { if (timer) clearTimeout(timer); };
+    const task = InteractionManager.runAfterInteractions(() => {
+      timer = setTimeout(addBatch, 80);
+    });
+    return () => {
+      task.cancel();
+      if (timer) clearTimeout(timer);
+    };
   }, [catalogTab]);
 
   const selectCatalogTab = (tab: CatalogTab) => {
     if (tab === catalogTab) return;
-    setCatalogRenderLimit(12);
+    setCatalogRenderLimit(6);
     setCatalogTab(tab);
   };
 
@@ -59,8 +64,8 @@ export function ShopScreen() {
     dispatch({ type: 'watch-diamond-ad' });
     setNotice({
       kind: 'diamonds',
-      title: completesStreak ? `${DIAMOND_AD_REWARD} diamonds earned!` : 'Ad complete',
-      body: completesStreak ? `Your ${DIAMOND_ADS_REQUIRED}-ad streak is complete. Spend diamonds on hint bundles.` : `${progress.adProgress + 1} of ${DIAMOND_ADS_REQUIRED} ads complete. Finish the streak to earn ${DIAMOND_AD_REWARD} diamonds.`,
+      title: completesStreak ? `${DIAMOND_AD_REWARD} diamond earned!` : 'Ad complete',
+      body: completesStreak ? `Your ${DIAMOND_ADS_REQUIRED}-ad streak is complete. Spend the diamond on premium supplies.` : `${progress.adProgress + 1} of ${DIAMOND_ADS_REQUIRED} ads complete. Finish the streak to earn ${DIAMOND_AD_REWARD} diamond.`,
     });
   };
 
@@ -74,25 +79,31 @@ export function ShopScreen() {
   };
 
   const watchHintAd = (hint: HintKind) => {
+    const progressKey = hint === 'survey' ? 'surveyAdProgress' : 'trailAdProgress';
+    const completesStreak = progress[progressKey] === hintProducts[hint].adsRequired - 1;
     dispatch({ type: 'watch-hint-ad', hint });
-    setNotice({ kind: 'hint', title: `${hintProducts[hint].name} added`, body: 'One hint has been added to your field kit.' });
+    setNotice({
+      kind: 'hint',
+      title: completesStreak ? `${hintProducts[hint].name} added` : 'Ad complete',
+      body: completesStreak ? 'One hint has been added to your field kit.' : `${progress[progressKey] + 1} of ${hintProducts[hint].adsRequired} ads complete.`,
+    });
   };
   const diamondAd = useRewardedAction(adUnits.diamonds, watchDiamondAd);
   const heartAd = useRewardedAction(adUnits.hearts, watchHeartAd);
   const hintAd = useRewardedAction(adUnits.coins, () => watchHintAd(pendingHint));
 
-  const buyHints = (hint: HintKind, currency: 'coins' | 'diamonds') => {
-    const bundle = currency === 'coins' ? hintProducts[hint].coinBundle : hintProducts[hint].diamondBundle;
-    if (progress[currency] < bundle.price) {
+  const buyHint = (hint: HintKind) => {
+    const price = hintProducts[hint].diamondPrice;
+    if (progress.diamonds < price) {
       setNotice({
-        kind: currency,
-        title: `Not enough ${currency}`,
-        body: currency === 'coins' ? 'Complete levels or tap the coin counter to earn small ad bonuses.' : `Complete a ${DIAMOND_ADS_REQUIRED}-ad diamond streak above, then try again.`,
+        kind: 'diamonds',
+        title: 'Not enough diamonds',
+        body: `Each diamond requires ${DIAMOND_ADS_REQUIRED} rewarded ads. Complete a diamond streak, then try again.`,
       });
       return;
     }
-    dispatch({ type: 'buy-hints', hint, currency, price: bundle.price, quantity: bundle.quantity });
-    setNotice({ kind: 'hint', title: `${bundle.quantity} hints added`, body: `${hintProducts[hint].name} is ready in your field kit.` });
+    dispatch({ type: 'buy-hint', hint });
+    setNotice({ kind: 'hint', title: 'Hint added', body: `${hintProducts[hint].name} is ready in your field kit.` });
   };
 
   const chooseMarker = (marker: (typeof markerCatalog)[number]) => {
@@ -100,11 +111,11 @@ export function ShopScreen() {
       dispatch({ type: 'select-marker', marker: marker.id });
       return;
     }
-    if (progress.coins < marker.price) {
-      setNotice({ kind: 'coins', title: 'Not enough coins', body: 'Complete more levels or tap the coin counter for a rewarded-ad bonus.' });
+    if (progress[marker.currency] < marker.price) {
+      setNotice({ kind: marker.currency, title: `Not enough ${marker.currency}`, body: marker.currency === 'coins' ? 'Complete more levels or tap the coin counter for a rewarded-ad bonus.' : `Each diamond requires ${DIAMOND_ADS_REQUIRED} rewarded ads.` });
       return;
     }
-    dispatch({ type: 'buy-marker', marker: marker.id, price: marker.price });
+    dispatch({ type: 'buy-marker', marker: marker.id });
   };
 
   const chooseTheme = (theme: (typeof themeCatalog)[number]) => {
@@ -112,11 +123,11 @@ export function ShopScreen() {
       dispatch({ type: 'select-theme', theme: theme.id });
       return;
     }
-    if (progress.coins < theme.price) {
-      setNotice({ kind: 'coins', title: 'Not enough coins', body: 'Complete more levels or tap the coin counter for a rewarded-ad bonus.' });
+    if (progress.diamonds < theme.price) {
+      setNotice({ kind: 'diamonds', title: 'Not enough diamonds', body: `Themes are premium-only. Each diamond requires ${DIAMOND_ADS_REQUIRED} rewarded ads.` });
       return;
     }
-    dispatch({ type: 'buy-theme', theme: theme.id, price: theme.price });
+    dispatch({ type: 'buy-theme', theme: theme.id });
   };
 
   const chooseTilePalette = (palette: (typeof tilePaletteCatalog)[number]) => {
@@ -124,11 +135,11 @@ export function ShopScreen() {
       dispatch({ type: 'select-tile-palette', palette: palette.id });
       return;
     }
-    if (progress.coins < palette.price) {
-      setNotice({ kind: 'coins', title: 'Not enough coins', body: 'Complete more levels or tap the coin counter for a rewarded-ad bonus.' });
+    if (progress.diamonds < palette.price) {
+      setNotice({ kind: 'diamonds', title: 'Not enough diamonds', body: `Tile palettes are premium-only. Each diamond requires ${DIAMOND_ADS_REQUIRED} rewarded ads.` });
       return;
     }
-    dispatch({ type: 'buy-tile-palette', palette: palette.id, price: palette.price });
+    dispatch({ type: 'buy-tile-palette', palette: palette.id });
   };
 
   return (
@@ -142,11 +153,11 @@ export function ShopScreen() {
           tint={colors.diamond}
           background="#E8F6FD"
           eyebrow={`${DIAMOND_ADS_REQUIRED}-AD STREAK`}
-          title={`Earn ${DIAMOND_AD_REWARD} diamonds`}
-          body="Diamonds unlock larger hint bundles."
+          title={`Earn ${DIAMOND_AD_REWARD} diamond`}
+          body="Five completed ads always equal one diamond."
           progress={progress.adProgress}
           onPress={diamondAd.showAd}
-          accessibilityLabel="Watch one rewarded ad toward five diamonds"
+          accessibilityLabel="Watch one rewarded ad toward one diamond"
         />
         <RewardCard
           Icon={Heart}
@@ -165,10 +176,10 @@ export function ShopScreen() {
         <Text style={styles.shopTitle}>Choose the help you need</Text>
       </View>
 
-      <HintSupplyCard kind="survey" count={progress.surveyHints} onWatchAd={() => { setPendingHint('survey'); hintAd.showAd(); }} onBuy={buyHints} />
-      <HintSupplyCard kind="trail" count={progress.trailHints} onWatchAd={() => { setPendingHint('trail'); hintAd.showAd(); }} onBuy={buyHints} />
+      <HintSupplyCard kind="survey" count={progress.surveyHints} adProgress={progress.surveyAdProgress} onWatchAd={() => { setPendingHint('survey'); hintAd.showAd(); }} onBuy={buyHint} />
+      <HintSupplyCard kind="trail" count={progress.trailHints} adProgress={progress.trailAdProgress} onWatchAd={() => { setPendingHint('trail'); hintAd.showAd(); }} onBuy={buyHint} />
 
-      <NativeAdCard unitId={adUnits.suppliesNative} />
+      <NativeAdCard unitId={adUnits.suppliesNative} loadDelay={450} />
 
       <View style={styles.shopTitleRow}>
         <View><Text style={styles.shopKicker}>CARTOGRAPHER COLLECTION</Text><Text style={styles.shopTitle}>Make the map yours</Text></View>
@@ -187,11 +198,25 @@ export function ShopScreen() {
         </View>
       ) : catalogTab === 'themes' ? (
         <View style={styles.paletteList}>
-          {themeCatalog.slice(0, catalogRenderLimit).map((theme) => <ThemeCard key={theme.id} theme={theme} owned={ownedThemes.has(theme.id)} selected={progress.selectedTheme === theme.id} onPress={() => chooseTheme(theme)} />)}
+          {themeCatalog.slice(0, catalogRenderLimit).map((theme, index) => (
+            <View key={theme.id} style={styles.catalogItem}>
+              <ThemeCard theme={theme} owned={ownedThemes.has(theme.id)} selected={progress.selectedTheme === theme.id} onPress={() => chooseTheme(theme)} />
+              {(index + 1) % 5 === 0 && index < themeCatalog.length - 1 ? (
+                <NativeAdCard unitId={adUnits.suppliesNative} compact loadDelay={500 + index * 80} />
+              ) : null}
+            </View>
+          ))}
         </View>
       ) : (
         <View style={styles.paletteList}>
-          {tilePaletteCatalog.slice(0, catalogRenderLimit).map((palette) => <TilePaletteCard key={palette.id} palette={palette} owned={ownedTilePalettes.has(palette.id)} selected={progress.selectedTilePalette === palette.id} onPress={() => chooseTilePalette(palette)} />)}
+          {tilePaletteCatalog.slice(0, catalogRenderLimit).map((palette, index) => (
+            <View key={palette.id} style={styles.catalogItem}>
+              <TilePaletteCard palette={palette} owned={ownedTilePalettes.has(palette.id)} selected={progress.selectedTilePalette === palette.id} onPress={() => chooseTilePalette(palette)} />
+              {(index + 1) % 5 === 0 && index < tilePaletteCatalog.length - 1 ? (
+                <NativeAdCard unitId={adUnits.suppliesNative} compact loadDelay={500 + index * 80} />
+              ) : null}
+            </View>
+          ))}
         </View>
       )}
 
@@ -222,7 +247,7 @@ function RewardCard({ Icon, tint, background, eyebrow, title, body, progress, on
   );
 }
 
-function HintSupplyCard({ kind, count, onWatchAd, onBuy }: { kind: HintKind; count: number; onWatchAd: () => void; onBuy: (kind: HintKind, currency: 'coins' | 'diamonds') => void }) {
+function HintSupplyCard({ kind, count, adProgress, onWatchAd, onBuy }: { kind: HintKind; count: number; adProgress: number; onWatchAd: () => void; onBuy: (kind: HintKind) => void }) {
   const product = hintProducts[kind];
   const Icon = kind === 'survey' ? Target : Footprints;
   const tint = kind === 'survey' ? colors.gold : colors.purple;
@@ -233,15 +258,12 @@ function HintSupplyCard({ kind, count, onWatchAd, onBuy }: { kind: HintKind; cou
         <View style={styles.hintCopy}><Text style={styles.hintName}>{product.name}</Text><Text style={styles.hintBody}>{product.body}</Text></View>
         <View style={[styles.inventoryPill, { backgroundColor: `${tint}16` }]}><Text style={[styles.inventoryNumber, { color: tint }]}>{count}</Text><Text style={[styles.inventoryText, { color: tint }]}>READY</Text></View>
       </View>
-      <Pressable accessibilityRole="button" accessibilityLabel={`Watch an ad for one ${product.name}`} onPress={onWatchAd} style={({ pressed }) => [styles.hintAdButton, { backgroundColor: tint }, pressed && styles.pressed]}>
+      <Pressable accessibilityRole="button" accessibilityLabel={`Watch ad ${adProgress + 1} of ${product.adsRequired} for one ${product.name}`} onPress={onWatchAd} style={({ pressed }) => [styles.hintAdButton, { backgroundColor: tint }, pressed && styles.pressed]}>
         <View style={styles.hintAdIcon}><Play size={15} color={tint} fill={tint} /></View>
-        <View style={styles.hintAdCopy}><Text style={styles.hintAdTitle}>Watch one ad</Text><Text style={styles.hintAdBody}>Instantly add one to your field kit</Text></View>
-        <View style={styles.hintRewardPill}><Text style={[styles.hintRewardText, { color: tint }]}>+1</Text></View>
+        <View style={styles.hintAdCopy}><Text style={styles.hintAdTitle}>Watch ad {adProgress + 1} of {product.adsRequired}</Text><Text style={styles.hintAdBody}>{product.adsRequired} completed ads earn one hint</Text></View>
+        <View style={styles.hintRewardPill}><Text style={[styles.hintRewardText, { color: tint }]}>{adProgress}/{product.adsRequired}</Text></View>
       </Pressable>
-      <View style={styles.hintPurchaseRow}>
-        <HintPurchaseButton eyebrow="COIN BUNDLE" value={`${product.coinBundle.price} coins`} reward={`+${product.coinBundle.quantity} hints`} Icon={Coins} tint={colors.coin} onPress={() => onBuy(kind, 'coins')} />
-        <HintPurchaseButton eyebrow="DIAMOND BUNDLE" value={`${product.diamondBundle.price} diamond${product.diamondBundle.price === 1 ? '' : 's'}`} reward={`+${product.diamondBundle.quantity} hints`} Icon={Diamond} tint={colors.diamond} onPress={() => onBuy(kind, 'diamonds')} />
-      </View>
+      <HintPurchaseButton eyebrow="PREMIUM PRICE" value={`${product.diamondPrice} diamond${product.diamondPrice === 1 ? '' : 's'}`} reward="+1 hint" Icon={Diamond} tint={colors.diamond} onPress={() => onBuy(kind)} />
     </View>
   );
 }
@@ -258,7 +280,7 @@ function HintPurchaseButton({ eyebrow, value, reward, Icon, tint, onPress }: { e
 }
 
 function CatalogButton({ active, label, onPress }: { active: boolean; label: string; onPress: () => void }) {
-  return <Pressable accessibilityRole="tab" accessibilityState={{ selected: active }} onPress={onPress} style={[styles.catalogTab, active && styles.catalogTabActive]}><Text style={[styles.catalogTabText, active && styles.catalogTabTextActive]}>{label}</Text></Pressable>;
+  return <Pressable accessibilityRole="tab" accessibilityState={{ selected: active }} onPress={onPress} style={({ pressed }) => [styles.catalogTab, active && styles.catalogTabActive, pressed && styles.pressed]}><Text style={[styles.catalogTabText, active && styles.catalogTabTextActive]}>{label}</Text></Pressable>;
 }
 
 function MarkerCard({ marker, owned, selected, onPress }: { marker: (typeof markerCatalog)[number]; owned: boolean; selected: boolean; onPress: () => void }) {
@@ -271,7 +293,7 @@ function MarkerCard({ marker, owned, selected, onPress }: { marker: (typeof mark
       </View>
       <Text style={styles.markerName}>{marker.name}</Text>
       <Text style={styles.markerBody}>{marker.body}</Text>
-      <Price owned={owned} selected={selected} price={marker.price} />
+      <Price owned={owned} selected={selected} price={marker.price} currency={marker.currency} />
     </Pressable>
   );
 }
@@ -280,7 +302,7 @@ function ThemeCard({ theme, owned, selected, onPress }: { theme: (typeof themeCa
   return (
     <Pressable onPress={onPress} style={({ pressed }) => [styles.paletteCard, selected && styles.selected, pressed && styles.pressed]}>
       <View style={[styles.themePreview, { backgroundColor: theme.background }]}>{theme.hero.map((color) => <View key={color} style={[styles.themeSwatch, { backgroundColor: color }]} />)}{selected ? <View style={styles.paletteCheck}><Check size={13} color={colors.white} strokeWidth={3} /></View> : null}</View>
-      <View style={styles.paletteCopy}><Text style={styles.markerName}>{theme.name}</Text><Text style={styles.markerBody}>{theme.body}</Text><Price owned={owned} selected={selected} price={theme.price} /></View>
+      <View style={styles.paletteCopy}><Text style={styles.markerName}>{theme.name}</Text><Text style={styles.markerBody}>{theme.body}</Text><Price owned={owned} selected={selected} price={theme.price} currency={theme.currency} /></View>
       <Sparkles size={18} color={theme.primary} />
     </Pressable>
   );
@@ -290,14 +312,16 @@ function TilePaletteCard({ palette, owned, selected, onPress }: { palette: (type
   return (
     <Pressable onPress={onPress} style={({ pressed }) => [styles.paletteCard, selected && styles.selected, pressed && styles.pressed]}>
       <View style={styles.palettePreview}>{palette.colors.map((color, index) => <View key={color} style={[styles.paletteSwatch, { height: `${52 + index * 10}%`, backgroundColor: color }]} />)}{selected ? <View style={styles.paletteCheck}><Check size={13} color={colors.white} strokeWidth={3} /></View> : null}</View>
-      <View style={styles.paletteCopy}><Text style={styles.markerName}>{palette.name}</Text><Text style={styles.markerBody}>{palette.body}</Text><Price owned={owned} selected={selected} price={palette.price} /></View>
+      <View style={styles.paletteCopy}><Text style={styles.markerName}>{palette.name}</Text><Text style={styles.markerBody}>{palette.body}</Text><Price owned={owned} selected={selected} price={palette.price} currency={palette.currency} /></View>
       <Palette size={18} color={palette.colors[2]} />
     </Pressable>
   );
 }
 
-function Price({ owned, selected, price }: { owned: boolean; selected: boolean; price: number }) {
-  return <View style={styles.priceRow}>{owned ? <Text style={styles.owned}>{selected ? 'EQUIPPED' : 'OWNED'}</Text> : <><Coins size={11} color={colors.coin} /><Text style={styles.price}>{price}</Text></>}</View>;
+function Price({ owned, selected, price, currency }: { owned: boolean; selected: boolean; price: number; currency: 'coins' | 'diamonds' }) {
+  const CurrencyIcon = currency === 'coins' ? Coins : Diamond;
+  const tint = currency === 'coins' ? colors.coin : colors.diamond;
+  return <View style={styles.priceRow}>{owned ? <Text style={styles.owned}>{selected ? 'EQUIPPED' : 'OWNED'}</Text> : <><CurrencyIcon size={11} color={tint} /><Text style={styles.price}>{price}</Text></>}</View>;
 }
 
 const styles = StyleSheet.create({
@@ -358,6 +382,7 @@ const styles = StyleSheet.create({
   owned: { color: colors.purple, fontFamily: fonts.bold, fontSize: 8, letterSpacing: 0.8 },
   price: { color: colors.muted, fontFamily: fonts.medium, fontSize: 9 },
   paletteList: { gap: 9 },
+  catalogItem: { gap: 9 },
   paletteCard: { minHeight: 100, padding: 11, flexDirection: 'row', alignItems: 'center', gap: 12, borderRadius: 22, borderCurve: 'continuous', backgroundColor: 'rgba(255,255,255,0.76)', borderWidth: 1, borderColor: colors.white },
   themePreview: { width: 82, height: 72, padding: 8, flexDirection: 'row', alignItems: 'stretch', gap: 3, borderRadius: 16, overflow: 'hidden' },
   themeSwatch: { flex: 1, borderRadius: 6 },

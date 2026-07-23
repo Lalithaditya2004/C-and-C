@@ -12,10 +12,10 @@ describe('generated continental routes', () => {
       .toEqual([15, 15, 15, 5]);
   });
 
-  it('uses one timer per grid size from 1:00 through 10:00', () => {
-    const expected = new Map([[3, 60], [4, 150], [5, 240], [6, 330], [7, 420], [8, 510], [9, 600]]);
+  it('increases timers from 0:45 to 4:00, with extra time for tutorials', () => {
+    const expected = new Map([[3, 45], [4, 75], [5, 105], [6, 135], [7, 165], [8, 195], [9, 240]]);
     for (const level of levels) {
-      expect(level.timeLimit).toBe(expected.get(level.terrain.length));
+      expect(level.timeLimit).toBe(level.id === 1 || level.id === 6 ? 150 : expected.get(level.terrain.length));
     }
   });
 

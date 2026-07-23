@@ -51,17 +51,19 @@ export function LevelsScreen() {
       <ResourceBar />
       <View style={styles.headingRow}>
         <SectionHeading eyebrow="EXPEDITION MAP" title="50 crossings" body="Visit every continent to chart the next route." />
-        <View style={styles.devControl}>
-          <Text style={styles.devLabel}>DEV</Text>
-          <Switch
-            accessibilityLabel="Developer mode unlock all levels"
-            value={progress.developerMode}
-            onValueChange={() => dispatch({ type: 'toggle-developer-mode' })}
-            trackColor={{ false: '#CBD5E1', true: '#C4B5FD' }}
-            thumbColor={progress.developerMode ? colors.purple : colors.white}
-            style={styles.devSwitch}
-          />
-        </View>
+        {__DEV__ ? (
+          <View style={styles.devControl}>
+            <Text style={styles.devLabel}>DEV</Text>
+            <Switch
+              accessibilityLabel="Developer mode unlock all levels"
+              value={progress.developerMode}
+              onValueChange={() => dispatch({ type: 'toggle-developer-mode' })}
+              trackColor={{ false: '#CBD5E1', true: '#C4B5FD' }}
+              thumbColor={progress.developerMode ? colors.purple : colors.white}
+              style={styles.devSwitch}
+            />
+          </View>
+        ) : null}
       </View>
 
       <View style={styles.volumeTabs}>
@@ -71,7 +73,7 @@ export function LevelsScreen() {
             accessibilityRole="tab"
             accessibilityState={{ selected: volume === item.id }}
             onPress={() => setVolume(item.id)}
-            style={[styles.volumeTab, volume === item.id && { backgroundColor: volumeColors[item.id - 1] }]}
+            style={({ pressed }) => [styles.volumeTab, volume === item.id && { backgroundColor: volumeColors[item.id - 1] }, pressed && styles.pressed]}
           >
             <Text style={[styles.volumeNumber, volume === item.id && styles.volumeSelected]}>V{item.id}</Text>
           </Pressable>
@@ -113,7 +115,9 @@ export function LevelsScreen() {
               </View>
               <ChevronRight size={18} color={unlocked ? colors.muted : colors.faint} />
             </Pressable>
-            {index === 3 ? <NativeAdCard unitId={adUnits.levelsNative} compact /> : null}
+            {(index + 1) % 4 === 0 && index < visible.length - 1 ? (
+              <NativeAdCard unitId={adUnits.levelsNative} compact loadDelay={350 + index * 80} />
+            ) : null}
           </View>;
         })}
       </View>

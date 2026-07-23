@@ -62,7 +62,7 @@ export function TutorialModal({ visible, levelId = 50, onClose, onOpenHowToPlay 
         <View style={[styles.card, { width: cardWidth }]}>
           <View style={styles.modalHeader}>
             <View><Text style={styles.eyebrow}>HOW TO PLAY</Text><Text style={styles.step}>Lesson {page + 1} of {visiblePages.length}</Text></View>
-            <Pressable accessibilityRole="button" accessibilityLabel="Close how to play" onPress={close} style={styles.close}><X size={19} color={colors.ink} /></Pressable>
+            <Pressable accessibilityRole="button" accessibilityLabel="Close how to play" onPress={close} style={({ pressed }) => [styles.close, pressed && styles.pressed]}><X size={19} color={colors.ink} /></Pressable>
           </View>
           <ScrollView
             ref={scrollRef}

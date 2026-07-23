@@ -40,13 +40,7 @@
           "enableBackgroundRecording": false
         }
       ],
-      "expo-asset",
-      [
-        "react-native-google-mobile-ads",
-        {
-          "androidAppId": "ca-app-pub-4109982475413839~7521933180"
-        }
-      ]
+      "expo-asset"
     ],
     "experiments": {
       "typedRoutes": true,
@@ -58,5 +52,8 @@
         "projectId": "4a1916f0-ce10-4526-b7ae-90b346e6954f"
       }
     }
+  },
+  "react-native-google-mobile-ads": {
+    "android_app_id": "ca-app-pub-4109982475413839~7521933180"
   }
 }

@@ -265,8 +265,8 @@ function directionsForPath(path) {
 }
 
 export function timeLimitForSize(size) {
-  // Linear progression: 3×3 = 1:00, then +1:30 per grid step, up to 9×9 = 10:00.
-  return 60 + Math.max(0, size - 3) * 90;
+  // Short, steadily increasing rounds: 3x3 = 0:45 through 9x9 = 4:00.
+  return [45, 75, 105, 135, 165, 195, 240][Math.max(0, Math.min(6, size - 3))];
 }
 
 function createLevel(id, volume, terrain, attempt) {
@@ -282,7 +282,7 @@ function createLevel(id, volume, terrain, attempt) {
     terrain,
     targets,
     minimumEnergy: solution.minimumEnergy,
-    timeLimit: timeLimitForSize(terrain.length),
+    timeLimit: id === 1 || id === 6 ? 150 : timeLimitForSize(terrain.length),
     optimalMoves,
     optimalTargetOrder: solution.targetOrder,
     rewardCoins: 35 + id * 5,

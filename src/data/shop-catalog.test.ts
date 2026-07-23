@@ -1,52 +1,64 @@
 import { describe, expect, it } from 'vitest';
 
-import { createDefaultProgress } from '@/state/progress-reducer';
+import {
+  COIN_AD_REWARD,
+  DIAMOND_AD_REWARD,
+  DIAMOND_ADS_REQUIRED,
+  EXOTIC_MARKER_COUNT,
+  LEVEL_COIN_REWARDS,
+  hintProducts,
+  levelCoinReward,
+  markerCatalog,
+  themeCatalog,
+  tilePaletteCatalog,
+} from './shop-catalog';
 
-import { COIN_AD_REWARD, levelCoinReward, markerCatalog, themeCatalog, tilePaletteCatalog } from './shop-catalog';
+describe('scarcity economy contract', () => {
+  it('enforces exactly five verified ads per diamond', () => {
+    expect(DIAMOND_ADS_REQUIRED).toBe(5);
+    expect(DIAMOND_AD_REWARD).toBe(1);
+    expect(DIAMOND_ADS_REQUIRED / DIAMOND_AD_REWARD).toBe(5);
+  });
 
-describe('shop catalog and economy', () => {
-  it('contains exactly 50 markers, 25 themes, and 15 tile palettes', () => {
-    expect(markerCatalog).toHaveLength(50);
+  it('defines the exact slow coin drip for all 50 levels', () => {
+    expect(LEVEL_COIN_REWARDS).toHaveLength(50);
+    expect(LEVEL_COIN_REWARDS).toEqual([
+      12, 12, 12, 12, 12, 13, 13, 13, 13, 13,
+      14, 14, 14, 14, 14, 15, 15, 15, 15, 15,
+      16, 16, 16, 16, 16, 17, 17, 17, 17, 17,
+      18, 18, 18, 18, 18, 19, 19, 19, 19, 19,
+      20, 20, 20, 20, 20, 21, 21, 21, 21, 21,
+    ]);
+    expect(Array.from({ length: 50 }, (_, index) => levelCoinReward(index + 1))).toEqual(LEVEL_COIN_REWARDS);
+    expect(LEVEL_COIN_REWARDS.reduce((sum, reward) => sum + reward, 0)).toBe(825);
+    expect(levelCoinReward(0)).toBe(0);
+    expect(levelCoinReward(51)).toBe(0);
+  });
+
+  it('keeps every theme and tile palette diamond-only', () => {
     expect(themeCatalog).toHaveLength(25);
     expect(tilePaletteCatalog).toHaveLength(15);
-    expect(new Set(markerCatalog.map((marker) => marker.id)).size).toBe(50);
-    expect(new Set(markerCatalog.map((marker) => marker.color)).size).toBe(50);
-    expect(new Set(themeCatalog.map((theme) => theme.id)).size).toBe(25);
-    expect(new Set(tilePaletteCatalog.map((palette) => palette.id)).size).toBe(15);
+    expect(themeCatalog.every((item) => item.currency === 'diamonds')).toBe(true);
+    expect(tilePaletteCatalog.every((item) => item.currency === 'diamonds')).toBe(true);
   });
 
-  it('raises cosmetic prices as the collections become more special', () => {
-    const markerPrices = markerCatalog.map((marker) => marker.price);
-    const themePrices = themeCatalog.map((theme) => theme.price);
-    const palettePrices = tilePaletteCatalog.map((palette) => palette.price);
-
-    expect(markerPrices).toEqual([...markerPrices].sort((a, b) => a - b));
-    expect(themePrices).toEqual([...themePrices].sort((a, b) => a - b));
-    expect(palettePrices).toEqual([...palettePrices].sort((a, b) => a - b));
-    expect(markerPrices.at(-1)).toBeGreaterThan(markerPrices[1]);
-    expect(themePrices.at(-1)).toBeGreaterThan(themePrices[1]);
-    expect(palettePrices.at(-1)).toBeGreaterThan(palettePrices[1]);
+  it('gates exactly the final ten markers behind diamonds', () => {
+    expect(markerCatalog).toHaveLength(50);
+    const exotic = markerCatalog.filter((marker) => marker.tier === 'exotic');
+    expect(exotic).toHaveLength(EXOTIC_MARKER_COUNT);
+    expect(markerCatalog.slice(-EXOTIC_MARKER_COUNT)).toEqual(exotic);
+    expect(exotic.every((marker) => marker.currency === 'diamonds')).toBe(true);
+    expect(markerCatalog.slice(0, -EXOTIC_MARKER_COUNT).every((marker) => marker.currency === 'coins')).toBe(true);
   });
 
-  it('funds exactly 50 percent of the catalog from a complete run when buying cheapest first', () => {
-    const completionCoins = Array.from({ length: 50 }, (_, index) => levelCoinReward(index + 1)).reduce((sum, reward) => sum + reward, 0);
-    expect(completionCoins).toBeLessThan(8_125);
-
-    let balance = createDefaultProgress().coins + completionCoins;
-    let purchased = 0;
-    const paidPrices = [...markerCatalog.slice(1), ...themeCatalog.slice(1), ...tilePaletteCatalog.slice(1)].map((item) => item.price).sort((a, b) => a - b);
-    for (const price of paidPrices) {
-      if (balance < price) break;
-      balance -= price;
-      purchased += 1;
+  it('makes every direct hint ad path equal its diamond value', () => {
+    for (const product of Object.values(hintProducts)) {
+      expect(product.adsRequired).toBe(product.diamondPrice * DIAMOND_ADS_REQUIRED);
     }
-
-    expect(purchased + 3).toBe(45);
-    expect((purchased + 3) / (markerCatalog.length + themeCatalog.length + tilePaletteCatalog.length)).toBe(0.5);
   });
 
-  it('keeps rewarded coin ads small relative to the cheapest cosmetic', () => {
-    const cheapest = Math.min(...markerCatalog.filter((item) => item.price > 0).map((item) => item.price));
+  it('requires at least ten coin ads for the cheapest paid standard marker', () => {
+    const cheapest = Math.min(...markerCatalog.filter((item) => item.price > 0 && item.currency === 'coins').map((item) => item.price));
     expect(Math.ceil(cheapest / COIN_AD_REWARD)).toBeGreaterThanOrEqual(10);
   });
 });

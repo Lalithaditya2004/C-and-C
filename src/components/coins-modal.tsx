@@ -38,7 +38,7 @@ export function CoinsModal({ visible, onClose }: { visible: boolean; onClose: ()
             <View style={styles.amountPill}><Coins size={13} color={colors.coin} /><Text style={styles.amount}>+{COIN_AD_REWARD}</Text></View>
           </Pressable>
 
-          <Pressable accessibilityRole="button" onPress={onClose} style={styles.close}><Text style={styles.closeText}>CLOSE</Text></Pressable>
+          <Pressable accessibilityRole="button" onPress={onClose} style={({ pressed }) => [styles.close, pressed && styles.pressed]}><Text style={styles.closeText}>CLOSE</Text></Pressable>
         </View>
       </View>
     </Modal>

@@ -72,7 +72,7 @@ export function LivesModal({ visible, onClose }: { visible: boolean; onClose: ()
               </>
             )}
           </Pressable>
-          <Pressable accessibilityRole="button" onPress={onClose} style={styles.close}><Text style={styles.closeText}>CLOSE</Text></Pressable>
+          <Pressable accessibilityRole="button" onPress={onClose} style={({ pressed }) => [styles.close, pressed && styles.pressed]}><Text style={styles.closeText}>CLOSE</Text></Pressable>
         </View>
       </View>
     </Modal>
