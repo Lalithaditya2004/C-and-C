@@ -91,9 +91,25 @@ function GameLevel({ levelId }: { levelId: number }) {
   const finishedRef = useRef(false);
   const winTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const flowTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const hintCooldownTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const stepPlayer = useAudioPlayer(require('../../assets/sounds/marker-step.wav'));
   const continentPlayer = useAudioPlayer(require('../../assets/sounds/continent-found.wav'));
   const blockedPlayer = useAudioPlayer(require('../../assets/sounds/blocked-step.wav'));
+
+  useEffect(() => () => {
+    if (winTimer.current) clearTimeout(winTimer.current);
+    if (flowTimer.current) clearTimeout(flowTimer.current);
+    if (hintCooldownTimer.current) clearTimeout(hintCooldownTimer.current);
+  }, []);
+
+  const startHintCooldown = useCallback(() => {
+    if (hintCooldownTimer.current) clearTimeout(hintCooldownTimer.current);
+    setHintCooldown(true);
+    hintCooldownTimer.current = setTimeout(() => {
+      hintCooldownTimer.current = null;
+      setHintCooldown(false);
+    }, 5_000);
+  }, []);
 
   const setUiLayout = useCallback((key: string) => (e: any) => {
     const layout = e.nativeEvent.layout;
@@ -103,6 +119,10 @@ function GameLevel({ levelId }: { levelId: number }) {
   const resetBoard = useCallback(() => {
     if (winTimer.current) clearTimeout(winTimer.current);
     if (flowTimer.current) clearTimeout(flowTimer.current);
+    if (hintCooldownTimer.current) clearTimeout(hintCooldownTimer.current);
+    winTimer.current = null;
+    flowTimer.current = null;
+    hintCooldownTimer.current = null;
     finishedRef.current = false;
     setPosition({ r: 0, c: 0 });
     setEnergy(level.minimumEnergy);
@@ -324,9 +344,7 @@ function GameLevel({ levelId }: { levelId: number }) {
       setRevealedContinents(prev => prev.filter(c => cellKey(c) !== key));
       feedback('target');
 
-      // Start the 5-second cooldown
-      setHintCooldown(true);
-      setTimeout(() => setHintCooldown(false), 5000);
+      startHintCooldown();
 
       if (level.id === 1 && coachStage === 2) {
         // Skip stage 3 since they no longer need to manually tap it
@@ -360,8 +378,7 @@ function GameLevel({ levelId }: { levelId: number }) {
           return prev;
       });
       
-      setHintCooldown(true);
-      setTimeout(() => setHintCooldown(false), 5000);
+      startHintCooldown();
     }
   };
 
@@ -395,7 +412,11 @@ function GameLevel({ levelId }: { levelId: number }) {
   };
 
   const openHowToPlay = () => router.push('/how-to-play' as Href);
-  const heartAd = useRewardedAction(adUnits.hearts, () => dispatch({ type: 'watch-heart-ad', now: Date.now() }));
+  const heartAd = useRewardedAction(
+    adUnits.hearts,
+    () => dispatch({ type: 'watch-heart-ad', now: Date.now() }),
+    { preload: false },
+  );
   const leaveForMenu = () => { setNotice(null); router.replace('/'); };
 
   const nextLevel = () => {

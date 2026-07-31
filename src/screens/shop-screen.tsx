@@ -88,9 +88,9 @@ export function ShopScreen() {
       body: completesStreak ? 'One hint has been added to your field kit.' : `${progress[progressKey] + 1} of ${hintProducts[hint].adsRequired} ads complete.`,
     });
   };
-  const diamondAd = useRewardedAction(adUnits.diamonds, watchDiamondAd);
-  const heartAd = useRewardedAction(adUnits.hearts, watchHeartAd);
-  const hintAd = useRewardedAction(adUnits.coins, () => watchHintAd(pendingHint));
+  const diamondAd = useRewardedAction(adUnits.diamonds, watchDiamondAd, { preload: false });
+  const heartAd = useRewardedAction(adUnits.hearts, watchHeartAd, { preload: false });
+  const hintAd = useRewardedAction(adUnits.coins, () => watchHintAd(pendingHint), { preload: false });
 
   const buyHint = (hint: HintKind) => {
     const price = hintProducts[hint].diamondPrice;

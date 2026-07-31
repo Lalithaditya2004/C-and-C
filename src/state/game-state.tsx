@@ -4,7 +4,14 @@ import { createContext, use, useEffect, useMemo, useReducer, type ReactNode } fr
 
 import { levels } from '@/data/levels';
 
-import { createDefaultProgress, progressReducer, type GameProgress, type ProgressAction } from './progress-reducer';
+import {
+  createDefaultProgress,
+  HEART_REGEN_MS,
+  MAX_HEARTS,
+  progressReducer,
+  type GameProgress,
+  type ProgressAction,
+} from './progress-reducer';
 
 const STORAGE_KEY = 'continental-connect:v1:progress';
 
@@ -49,10 +56,15 @@ export function GameStateProvider({ children }: { children: ReactNode }) {
   }, [progress]);
 
   useEffect(() => {
-    dispatch({ type: 'tick', now: Date.now() });
-    const timer = setInterval(() => dispatch({ type: 'tick', now: Date.now() }), 5_000);
-    return () => clearInterval(timer);
-  }, []);
+    if (progress.hearts >= MAX_HEARTS) return;
+    const now = Date.now();
+    const nextHeartAt = progress.heartAnchor + HEART_REGEN_MS;
+    const timer = setTimeout(
+      () => dispatch({ type: 'tick', now: Date.now() }),
+      Math.max(0, nextHeartAt - now),
+    );
+    return () => clearTimeout(timer);
+  }, [progress.heartAnchor, progress.hearts]);
 
   const value = useMemo<GameStateValue>(() => {
     const completed = new Set(progress.completedLevels);

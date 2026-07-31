@@ -17,7 +17,12 @@
         "EXPO_PUBLIC_USE_TEST_ADS": "true"
       }
     },
-
+    "play_internal": {
+      "autoIncrement": true,
+      "env": {
+        "EXPO_PUBLIC_USE_TEST_ADS": "true"
+      }
+    },
     "production": {
       "autoIncrement": true,
       "environment": "production",

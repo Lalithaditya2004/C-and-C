@@ -29,9 +29,9 @@ export function ResourceBar() {
           <Text style={styles.value}>{progress.diamonds.toLocaleString()}</Text>
         </Pressable>
       </View>
-      <LivesModal visible={livesVisible} onClose={() => setLivesVisible(false)} />
-      <CoinsModal visible={coinsVisible} onClose={() => setCoinsVisible(false)} />
-      <DiamondsModal visible={diamondsVisible} onClose={() => setDiamondsVisible(false)} />
+      {livesVisible ? <LivesModal visible onClose={() => setLivesVisible(false)} /> : null}
+      {coinsVisible ? <CoinsModal visible onClose={() => setCoinsVisible(false)} /> : null}
+      {diamondsVisible ? <DiamondsModal visible onClose={() => setDiamondsVisible(false)} /> : null}
     </>
   );
 }

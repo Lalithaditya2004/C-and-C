@@ -35,7 +35,7 @@ export function LevelsScreen() {
     setPendingHeartLevel(null);
     setBlockedLevel(null);
     if (id) setTimeout(() => router.push({ pathname: '/game/[level]', params: { level: String(id) } }), 0);
-  });
+  }, { preload: false });
 
   const openLevel = (id: number) => {
     if (!isLevelUnlocked(id)) return;

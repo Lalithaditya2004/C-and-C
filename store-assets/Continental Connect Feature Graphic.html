@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<!-- saved from url=(0101)file:///D:/Projects/Mobile%20games/Continental%20connect/store-assets/play-store-feature-graphic.html -->
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Continental Connect Feature Graphic</title>
+    <style>
+      :root {
+        --ink: #1f2937;
+        --muted: #475569;
+        --purple: #8b45f6;
+        --teal: #0f9f8f;
+        --ocean: #0793c8;
+        --violet: #182ef0e3;
+        --magenta: #a845e8;
+        --rose: #00568f;
+        --gold: #f5bb3d;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        background: #d9e2ea;
+        font-family: "Segoe UI", Arial, sans-serif;
+      }
+
+      .feature-graphic {
+        position: relative;
+        width: 1024px;
+        height: 500px;
+        overflow: hidden;
+        background: linear-gradient(135deg, #a4e5d9 0%, #d1c1f5 100%);
+      }
+
+      .copy {
+        position: absolute;
+        left: 58px;
+        top: 68px;
+        z-index: 2;
+      }
+
+      .title {
+        margin: 0;
+        color: var(--ink);
+        font-size: 74px;
+        line-height: 0.95;
+        font-weight: 650;
+        letter-spacing: 0;
+        font-family:'Lucida Sans', 'Lucida Sans Regular', 'Lucida Grande', 'Lucida Sans Unicode', Geneva, Verdana, sans-serif
+      }
+
+      .title span {
+        display: block;
+        margin-top: 12px;
+        color: var(--purple);
+      }
+
+      .tagline {
+        margin-top: 54px;
+        color: var(--muted);
+        font-size: 31px;
+        line-height: 1.2;
+        font-weight: 600;
+      }
+
+      .dot {
+        position: absolute;
+        border-radius: 999px;
+        z-index: 3;
+      }
+
+      .dot.one {
+        left: 40px;
+        top: 40px;
+        width: 12px;
+        height: 12px;
+        background: #10c991;
+      }
+
+      .dot.two {
+        left: 280px;
+        top: 440px;
+        width: 16px;
+        height: 16px;
+        background: var(--purple);
+      }
+
+      .dot.three {
+        left: 510px;
+        top: 220px;
+        width: 10px;
+        height: 10px;
+        background: var(--ocean);
+      }
+
+      .dot.four {
+        right: 180px;
+        top: 35px;
+        width: 14px;
+        height: 14px;
+        background: var(--magenta);
+      }
+
+    
+
+      .dot.six {
+        left: 450px;
+        top: 420px;
+        width: 8px;
+        height: 8px;
+        background: var(--teal);
+      }
+
+      .board-wrap {
+        position: absolute;
+        right: 20px;
+        top: 82px;
+        width: 420px;
+        height: 420px;
+        transform: rotate(-7.5deg);
+        filter: drop-shadow(0 18px 24px rgba(31, 41, 55, 0.16));
+        box-shadow: inset 0 0 0 1px rgba(31, 41, 55, 0.08);
+      }
+
+      .board {
+        width: 100%;
+        height: 100%;
+        padding: 30px;
+        border: 3px solid #13b8df;
+        border-radius: 42px;
+        background: #e9e5f3; 
+        box-shadow: inset 0 0 0 5px #12c7a0;
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        grid-template-rows: repeat(4, 1fr);
+        gap: 14px;
+        width: 100%;
+        height: 100%;
+        padding: 12px;
+      }
+
+      .tile {
+        position: relative;
+        display: grid;
+        place-items: center;
+        min-width: 0;
+        min-height: 0;
+        border-radius: 15px;
+        color: white;
+        font-size: 40px;
+        line-height: 1;
+        font-weight: 450;
+        letter-spacing: 0;
+      }
+
+      .tile.teal {
+        background: var(--teal);
+      }
+
+      .tile.ocean {
+        background: var(--ocean);
+      }
+
+      .tile.violet {
+        background: var(--violet);
+      }
+
+      .tile.magenta {
+        background: var(--magenta);
+      }
+
+      .tile.rose {
+        background: var(--rose);
+      }
+
+      .tile.start::after {
+        content: "";
+        position: absolute;
+        inset: 5px;
+        border: 5px solid var(--ink);
+        border-radius: 12px;
+      }
+
+      .tile.highlight::before {
+        content: "";
+        position: absolute;
+        inset: -7px;
+        border: 6px solid var(--gold);
+        border-radius: 18px;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="feature-graphic" aria-label="Continental Connect Play Store feature graphic">
+      <section class="copy">
+        <h1 class="title">Continental<span>Connect.</span></h1>
+        <div class="tagline">
+          <div>Swipe the terrain.</div>
+          <div>Find every continent</div>
+          <div>between two oceans.</div>
+        </div>
+      </section>
+
+      <div class="board-wrap" aria-hidden="true">
+        <div class="board">
+          <div class="grid">
+            <div class="tile teal start">1</div>
+            <div class="tile teal">2</div>
+            <div class="tile ocean">4</div>
+            <div class="tile violet highlight">6</div>
+            <div class="tile teal">2</div>
+            <div class="tile ocean">4</div>
+            <div class="tile magenta">7</div>
+            <div class="tile violet">5</div>
+            <div class="tile ocean">4</div>
+            <div class="tile magenta">7</div>
+            <div class="tile rose highlight">9</div>
+            <div class="tile ocean">3</div>
+            <div class="tile magenta">7</div>
+            <div class="tile violet">5</div>
+            <div class="tile ocean">3</div>
+            <div class="tile teal">1</div>
+          </div>
+        </div>
+      </div>
+
+      <span class="dot one"></span>
+      <span class="dot two"></span>
+      <span class="dot three"></span>
+      <span class="dot four"></span>
+      <span class="dot five"></span>
+      <span class="dot six"></span>
+    </main>
+  
+</body></html>

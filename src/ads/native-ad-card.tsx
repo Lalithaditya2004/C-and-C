@@ -1,4 +1,5 @@
-import { memo, useEffect, useState } from 'react';
+import { useFocusEffect } from 'expo-router';
+import { memo, useCallback, useState } from 'react';
 import { Image, InteractionManager, StyleSheet, Text, View } from 'react-native';
 import {
   NativeAd,
@@ -13,10 +14,11 @@ import { colors, fonts } from '@/theme';
 export const NativeAdCard = memo(function NativeAdCard({ unitId, compact = false, loadDelay = 0 }: { unitId: string; compact?: boolean; loadDelay?: number }) {
   const [nativeAd, setNativeAd] = useState<NativeAd | null>(null);
 
-  useEffect(() => {
+  useFocusEffect(useCallback(() => {
     let active = true;
     let loadedAd: NativeAd | null = null;
     let timer: ReturnType<typeof setTimeout> | undefined;
+    setNativeAd(null);
     const task = InteractionManager.runAfterInteractions(() => {
       timer = setTimeout(() => {
         NativeAd.createForAdRequest(unitId, { requestNonPersonalizedAdsOnly: true })
@@ -34,7 +36,7 @@ export const NativeAdCard = memo(function NativeAdCard({ unitId, compact = false
       if (timer) clearTimeout(timer);
       loadedAd?.destroy();
     };
-  }, [loadDelay, unitId]);
+  }, [loadDelay, unitId]));
 
   if (!nativeAd) return null;
 
