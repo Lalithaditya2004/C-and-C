@@ -1,7 +1,7 @@
-import { BookOpenCheck, ChevronRight, Gauge, RotateCcw, Smartphone, Volume2 } from 'lucide-react-native';
+import { BookOpenCheck, ChevronRight, ExternalLink, Gauge, Globe2, RotateCcw, ShieldCheck, Smartphone, Volume2 } from 'lucide-react-native';
 import { useRouter, type Href } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Switch, Text, View } from 'react-native';
+import { Linking, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
 
 import { NoticeModal } from '@/components/notice-modal';
 import { ResourceBar } from '@/components/resource-bar';
@@ -16,6 +16,21 @@ const rows: { key: keyof GameSettings; title: string; body: string; Icon: typeof
   { key: 'haptics', title: 'Haptic feedback', body: 'A small pulse for every step', Icon: Smartphone },
   { key: 'reduceMotion', title: 'Reduce motion', body: 'Shorter marker animations', Icon: Gauge },
 ];
+
+const links = [
+  {
+    title: 'Privacy Policy',
+    body: 'Learn how Continental Connect handles your data',
+    url: 'https://lalithaditya2004.github.io/C-C-privacy-policy/',
+    Icon: ShieldCheck,
+  },
+  {
+    title: 'Play online with unlimited lives',
+    body: 'Play the free web version in your browser',
+    url: 'https://cnc-puzzle-game.lalithadityakaja.workers.dev/',
+    Icon: Globe2,
+  },
+] as const;
 
 export function SettingsScreen() {
   const router = useRouter();
@@ -40,8 +55,24 @@ export function SettingsScreen() {
           </View>
         ))}
       </View>
+      <View style={styles.card}>
+        {links.map(({ title, body, url, Icon }, index) => (
+          <Pressable
+            key={url}
+            accessibilityRole="link"
+            accessibilityLabel={title}
+            accessibilityHint="Opens in your browser"
+            onPress={() => void Linking.openURL(url)}
+            style={({ pressed }) => [styles.row, index < links.length - 1 && styles.separator, pressed && styles.pressed]}
+          >
+            <View style={styles.icon}><Icon size={19} color={colors.ink} /></View>
+            <View style={styles.copy}><Text style={styles.title}>{title}</Text><Text style={styles.body}>{body}</Text></View>
+            <ExternalLink size={17} color={colors.purple} />
+          </Pressable>
+        ))}
+      </View>
       <View style={styles.about}>
-        <View><Text style={styles.aboutTitle}>Continental Connect</Text><Text style={styles.aboutBody}>Version 1 · 50 deterministic expeditions</Text></View>
+        <View><Text style={styles.aboutTitle}>Continental Connect</Text><Text style={styles.aboutBody}>Version 1.0.1 · 50 deterministic expeditions</Text></View>
         <View style={styles.logo}><Text style={styles.logoText}>CC</Text></View>
       </View>
       <Pressable accessibilityRole="button" onPress={() => setResetVisible(true)} style={({ pressed }) => [styles.reset, pressed && styles.pressed]}>

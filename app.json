@@ -2,7 +2,7 @@
   "expo": {
     "name": "Continental Connect",
     "slug": "continental-connect",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "icon": "./assets/icon.png",
     "orientation": "portrait",
     "scheme": "continental-connect",
@@ -10,6 +10,7 @@
     "backgroundColor": "#F3F5F7",
     "android": {
       "package": "com.aditya.continentalconnect",
+      "versionCode": 6,
       "predictiveBackGestureEnabled": false,
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
