@@ -32,9 +32,9 @@ export function HomeScreen() {
 
       <View style={styles.brandRow}>
         <View>
-          <Text style={styles.kicker}>A TOPOGRAPHIC PUZZLE</Text>
-          <Text style={styles.brand}>Continental</Text>
-          <Text style={styles.brandAccent}>Connect.</Text>
+          <Text style={styles.kicker}>A TERRAIN LOGIC PUZZLE</Text>
+          <Text style={styles.brand}>Two</Text>
+          <Text style={styles.brandAccent}>Oceans.</Text>
         </View>
         <Pressable accessibilityRole="button" accessibilityLabel="Open How to Play guide" onPress={() => router.push('/how-to-play')} style={({ pressed }) => [styles.guideBadge, pressed && styles.pressed]}>
           <View style={styles.guideIcon}><BookOpenCheck size={20} color={colors.purple} strokeWidth={2} /></View>
@@ -54,7 +54,7 @@ export function HomeScreen() {
             <Text style={styles.liveText}>NEXT EXPEDITION</Text>
           </View>
           <Text style={styles.heroTitle}>{level.title}</Text>
-          <Text style={styles.heroBody}>Find all perfect continents between two oceans.</Text>
+          <Text style={styles.heroBody}>Find every tile with descending paths to both oceans.</Text>
           <View style={styles.heroStats}>
             <Text style={styles.heroStat}>LEVEL {level.id.toString().padStart(2, '0')}</Text>
             <Text style={styles.heroStat}>{level.terrain.length}×{level.terrain.length}</Text>

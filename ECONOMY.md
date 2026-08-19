@@ -1,15 +1,16 @@
-# Continental Connect economy contract
+# Two Oceans: Logic Puzzle economy contract
 
 This document mirrors the authoritative constants in `src/data/shop-catalog.ts`.
 
 ## Fixed exchange rate
 
-- 5 verified rewarded-ad completions = 1 diamond.
-- Partial progress persists; no diamond is granted before the fifth completion.
+- 5 completed diamond ads = 5 diamonds.
+- Partial progress persists; all 5 diamonds are granted together after the fifth completion.
 - New players receive a one-time onboarding allowance of 2 Surveys and 1 Trail Step.
 - Level 1 Surveys and level 6 Trail Steps use an unlimited level-local lesson supply. Lesson uses never modify saved inventory and vanish when the level screen closes.
-- A Survey costs 1 diamond or 5 direct rewarded ads.
-- A Trail Step costs 2 diamonds or 10 direct rewarded ads.
+- In Supplies, a Survey costs 1 diamond and a Trail Step costs 1 diamond. Supplies offers no hint ads or coin purchases.
+- During gameplay only, tapping an empty usable hint offers 1 rewarded ad to use that hint immediately.
+- Legacy diamond balances are multiplied by 5 once. Retired partial hint-ad progress converts one-for-one into stored hints.
 
 ## Level completion coin map
 
@@ -30,12 +31,12 @@ Coins are awarded once per level. Replays award zero coins. A complete 50-level 
 
 ## Catalog rules
 
-- Themes: diamond-only; 24 paid themes cost 2–18 diamonds.
-- Gameplay tile palettes: diamond-only; 14 paid palettes cost 2–14 diamonds.
+- Themes: diamond-only; 24 paid themes cost 10–90 diamonds.
+- Gameplay tile palettes: diamond-only; 14 paid palettes cost 10–70 diamonds.
 - Standard markers: catalog positions 1–40 (including the free default) use coins.
-- Exotic markers: the final 10 catalog positions use diamonds only, priced 3, 3, 4, 4, 5, 6, 7, 8, 10, and 12 diamonds.
+- Exotic markers: the final 10 catalog positions use diamonds only, priced 15, 15, 20, 20, 25, 30, 35, 40, 50, and 60 diamonds.
 - The cheapest paid standard marker costs 80 coins. At 8 coins per rewarded ad, it requires at least 10 ads if funded only by ads.
 
 ## Transaction safeguards
 
-The reducer accepts item identifiers, never caller-provided prices or quantities. It resolves price and currency from the catalog, derives level rewards from the level ID, rejects repeat completion rewards, and grants rewarded currency only from the ad provider's earned-reward callback.
+The reducer accepts item identifiers, never caller-provided prices or quantities. It resolves price and currency from the catalog, derives level rewards from the level ID, rejects repeat completion rewards, migrates the economy only once, and grants rewarded currency only from the ad provider's earned-reward callback.

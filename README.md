@@ -1,4 +1,4 @@
-# Continental Connect
+# Two Oceans: Logic Puzzle
 
 A React Native Expo puzzle game inspired by Pacific–Atlantic Water Flow (LeetCode 417). Players start at the Pacific corner, swipe across an elevation grid, and visit every valid continent whose downhill-or-level route can reach both oceans.
 
@@ -40,10 +40,10 @@ The generated JSON includes the terrain, continents, exact energy, time limit, o
 - 10-heart maximum; starting or restarting costs one heart.
 - One heart regenerates every real-time 10 minutes, including while the app is closed.
 - One rewarded ad immediately restores one heart.
-- Five verified rewarded-ad completions grant exactly 1 diamond.
+- Five completed diamond ads grant exactly 5 diamonds after the fifth completion.
 - `Continent Survey` reveals the next continent in the optimal visit order.
 - `Trail Step` moves the marker one tile along the stored perfect route. It refuses to charge the hint if the player has already left that route.
-- A Survey requires 5 rewarded ads or 1 diamond; a Trail Step requires 10 rewarded ads or 2 diamonds.
+- Surveys and Trail Steps each cost 1 diamond in Supplies. When an inventory is empty during gameplay, one rewarded ad uses one hint immediately.
 - The shop contains 40 standard coin markers, 10 exotic diamond-only markers, 25 diamond-only full-app themes, and 15 diamond-only gameplay tile palettes (including defaults).
 - Completing all 50 levels from a fresh save funds exactly 50% ownership of the 90-item cosmetic catalog when buying the least expensive items first.
 - The coin counter opens an ad-reward sheet. One ad grants 8 coins, so the least expensive cosmetic requires 10 ads.

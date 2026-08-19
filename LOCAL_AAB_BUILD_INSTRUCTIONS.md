@@ -1,7 +1,7 @@
 # Local Android AAB Build Instructions
 
 This guide explains how to create a locally built, Play Console-ready Android
-App Bundle (`.aab`) for Continental Connect on Windows.
+App Bundle (`.aab`) for Two Oceans: Logic Puzzle on Windows.
 
 The build:
 
@@ -61,16 +61,16 @@ Open `android/app/build.gradle` and find:
 ```groovy
 defaultConfig {
     // ...
-    versionCode 5
-    versionName "1.0.0"
+    versionCode 9
+    versionName "1.2.0"
 }
 ```
 
 For the next upload, change it to a higher integer:
 
 ```groovy
-versionCode 6
-versionName "1.0.1"
+versionCode 10
+versionName "1.2.1"
 ```
 
 - `versionCode` is the private integer Google Play uses to order releases.
@@ -80,10 +80,11 @@ Example progression:
 
 | Release | versionCode | versionName |
 | --- | ---: | --- |
-| Current internal build | 5 | 1.0.0 |
-| Next internal build | 6 | 1.0.1 |
-| Following internal build | 7 | 1.0.2 |
-| Larger update | 8 | 1.1.0 |
+| Earlier internal build | 6 | 1.0.1 |
+| Earlier closed-test build | 7 | 1.1.0 |
+| Earlier feature release | 8 | 1.1.1 |
+| Current test release | 9 | 1.2.0 |
+| Next patch build | 10 | 1.2.1 |
 
 ## Confirm the release signing configuration
 
@@ -272,7 +273,7 @@ Get-FileHash `
 ## Upload to Google Play
 
 1. Open Google Play Console.
-2. Select Continental Connect.
+2. Select Two Oceans: Logic Puzzle.
 3. Open the intended testing or production track.
 4. Create a new release.
 5. Upload the versioned `.aab` from the `artifacts` directory.
@@ -329,4 +330,3 @@ CMAKE_BUILD_PARALLEL_LEVEL=1
 ```
 
 Then run the build again without deleting the existing Gradle cache.
-

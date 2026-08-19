@@ -28,7 +28,7 @@ const titles = [
   'Continental Drift', 'Cloudbreak', 'Rift Country', 'Alpine Signal', 'Northstar Basin',
   'Chromatic Range', 'Stone Labyrinth', 'Waterline', 'Prism Peaks', 'Target Eternal',
   'Stratosphere', 'Fault and Current', 'The Great Crossing', 'Endless Ridge', 'Worldspine',
-  'Summit Gate', 'Orogeny', 'Crown of Rivers', 'Two Oceans', 'Continental Connect',
+  'Summit Gate', 'Orogeny', 'Crown of Rivers', 'Ocean Divide', 'Two Oceans',
 ];
 
 const difficulty = (id) => id <= 5 ? 'Easy' : id <= 15 ? 'Gentle' : id <= 30 ? 'Moderate' : id <= 45 ? 'Hard' : 'Extreme';
@@ -265,8 +265,8 @@ function directionsForPath(path) {
 }
 
 export function timeLimitForSize(size) {
-  // Short, steadily increasing rounds: 3x3 = 0:45 through 9x9 = 4:00.
-  return [45, 75, 105, 135, 165, 195, 240][Math.max(0, Math.min(6, size - 3))];
+  // Closed-test pacing: 3x3 = 1:00 through 9x9 = 10:00.
+  return [60, 150, 240, 330, 420, 510, 600][Math.max(0, Math.min(6, size - 3))];
 }
 
 function createLevel(id, volume, terrain, attempt) {
@@ -282,7 +282,7 @@ function createLevel(id, volume, terrain, attempt) {
     terrain,
     targets,
     minimumEnergy: solution.minimumEnergy,
-    timeLimit: id === 1 || id === 6 ? 150 : timeLimitForSize(terrain.length),
+    timeLimit: id === 1 ? 150 : timeLimitForSize(terrain.length),
     optimalMoves,
     optimalTargetOrder: solution.targetOrder,
     rewardCoins: 35 + id * 5,

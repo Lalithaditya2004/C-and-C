@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Two Oceans · Play Store screenshots</title>
+    <style>
+      @font-face {
+        font-family: "Space Grotesk";
+        src: url("../../node_modules/@expo-google-fonts/space-grotesk/400Regular/SpaceGrotesk_400Regular.ttf") format("truetype");
+        font-weight: 400;
+      }
+
+      @font-face {
+        font-family: "Space Grotesk";
+        src: url("../../node_modules/@expo-google-fonts/space-grotesk/700Bold/SpaceGrotesk_700Bold.ttf") format("truetype");
+        font-weight: 700;
+      }
+
+      * { box-sizing: border-box; }
+
+      html, body {
+        margin: 0;
+        width: 100%;
+        min-height: 100%;
+        background: #cfd7df;
+        font-family: "Space Grotesk", Arial, sans-serif;
+      }
+
+      body { display: grid; place-items: center; }
+
+      .canvas {
+        --bg: #e9e5ff;
+        --ink: #182033;
+        --accent: #7248e8;
+        position: relative;
+        width: 1080px;
+        height: 1920px;
+        overflow: hidden;
+        color: var(--ink);
+        background:
+          radial-gradient(circle at 12% 39%, color-mix(in srgb, var(--accent) 11%, transparent) 0 1px, transparent 2px) 0 0 / 32px 32px,
+          var(--bg);
+      }
+
+      .canvas::after {
+        content: "";
+        position: absolute;
+        right: -260px;
+        top: 360px;
+        width: 620px;
+        height: 620px;
+        border: 120px solid color-mix(in srgb, var(--accent) 8%, transparent);
+        border-radius: 50%;
+      }
+
+      .ghost-icon {
+        position: absolute;
+        width: 820px;
+        height: 820px;
+        right: -360px;
+        top: -270px;
+        opacity: 0.055;
+        filter: blur(2px);
+      }
+
+      .brand {
+        position: absolute;
+        z-index: 5;
+        left: 66px;
+        top: 58px;
+        display: flex;
+        align-items: center;
+        gap: 17px;
+      }
+
+      .brand-icon {
+        width: 66px;
+        height: 66px;
+        border-radius: 20px;
+        box-shadow: 0 12px 26px rgba(31, 41, 55, 0.12);
+      }
+
+      .brand-name { font-size: 27px; font-weight: 700; letter-spacing: -0.7px; line-height: 1; }
+      .brand-tag { margin-top: 8px; color: var(--accent); font-size: 16px; font-weight: 700; letter-spacing: 2.2px; text-transform: uppercase; }
+
+      .counter {
+        position: absolute;
+        z-index: 5;
+        right: 66px;
+        top: 74px;
+        color: var(--accent);
+        font-size: 21px;
+        font-weight: 700;
+        letter-spacing: 2px;
+      }
+
+      .copy {
+        position: absolute;
+        z-index: 4;
+        left: 58px;
+        right: 58px;
+        top: 166px;
+        text-align: center;
+      }
+
+      .eyebrow {
+        margin-bottom: 18px;
+        color: var(--accent);
+        font-size: 24px;
+        font-weight: 700;
+        letter-spacing: 4.5px;
+        text-transform: uppercase;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: 82px;
+        line-height: 0.98;
+        letter-spacing: -4px;
+      }
+
+      .accent { color: var(--accent); }
+
+      .subhead {
+        width: 830px;
+        margin: 23px auto 0;
+        color: color-mix(in srgb, var(--ink) 72%, transparent);
+        font-size: 29px;
+        line-height: 1.25;
+        letter-spacing: -0.45px;
+      }
+
+      .chips {
+        position: absolute;
+        z-index: 5;
+        left: 50%;
+        top: 512px;
+        display: flex;
+        gap: 12px;
+        transform: translateX(-50%);
+      }
+
+      .chip {
+        padding: 12px 20px;
+        border: 2px solid color-mix(in srgb, var(--accent) 18%, transparent);
+        border-radius: 999px;
+        color: var(--accent);
+        background: rgba(255,255,255,0.78);
+        font-size: 17px;
+        font-weight: 700;
+        letter-spacing: 0.4px;
+        white-space: nowrap;
+      }
+
+      .phone {
+        position: absolute;
+        z-index: 3;
+        left: 50%;
+        top: 585px;
+        width: 780px;
+        height: 1362px;
+        padding: 16px;
+        overflow: hidden;
+        border: 4px solid rgba(255,255,255,0.88);
+        border-radius: 58px;
+        background: #171c2b;
+        box-shadow: 0 48px 100px rgba(31,41,55,0.23), 0 12px 28px rgba(31,41,55,0.15);
+        transform: translateX(-50%) rotate(var(--tilt, 0deg));
+      }
+
+      .screen {
+        width: 100%;
+        height: 100%;
+        display: block;
+        object-fit: cover;
+        object-position: top center;
+        border-radius: 40px;
+        background: #eef1f4;
+      }
+
+      .dark { --ink: #ffffff; }
+      .dark .brand-tag, .dark .counter, .dark .eyebrow, .dark .accent { color: #fde68a; }
+      .dark .subhead { color: rgba(255,255,255,0.74); }
+      .dark .chip { color: #fff; border-color: rgba(255,255,255,0.16); background: rgba(255,255,255,0.10); }
+      .dark .brand-icon { box-shadow: 0 12px 28px rgba(0,0,0,0.28); }
+      .compact h1 { font-size: 76px; }
+    </style>
+  </head>
+  <body>
+    <main class="canvas" id="canvas" aria-label="Two Oceans Play Store screenshot">
+      <img class="ghost-icon" src="../../assets/continental-connect-icon.png" alt="" />
+
+      <div class="brand">
+        <img class="brand-icon" src="../../assets/continental-connect-icon.png" alt="Two Oceans icon" />
+        <div>
+          <div class="brand-name">Two Oceans</div>
+          <div class="brand-tag">Terrain puzzle</div>
+        </div>
+      </div>
+
+      <div class="counter" id="counter"></div>
+
+      <section class="copy">
+        <div class="eyebrow" id="eyebrow"></div>
+        <h1 id="headline"></h1>
+        <p class="subhead" id="subhead"></p>
+      </section>
+
+      <div class="chips" id="chips"></div>
+
+      <div class="phone" id="phone">
+        <img class="screen" id="screen" alt="Two Oceans gameplay" />
+      </div>
+    </main>
+
+    <script>
+      const slides = [
+        {
+          eyebrow: "Start small · think big",
+          headline: "Every tile is <span class='accent'>a clue.</span>",
+          subhead: "Spot the terrain that can flow to both oceans.",
+          image: "raw/level04-4x4-hd.png",
+          bg: "#e9e5ff", accent: "#7248e8",
+          chips: ["4×4 starter", "Pure logic"], tilt: "0deg"
+        },
+        {
+          eyebrow: "Every move has a price",
+          headline: "Swipe. Spend. <span class='accent'>Think ahead.</span>",
+          subhead: "Downhill costs less. Every uphill move matters.",
+          image: "raw/level07-5x5-hd.png",
+          bg: "#def5ef", accent: "#087f77",
+          chips: ["5×5 terrain", "Energy matters"], tilt: "-1.1deg", compact: true
+        },
+        {
+          eyebrow: "The map fights back",
+          headline: "Bigger boards. <span class='accent'>Tighter choices.</span>",
+          subhead: "Plan clean routes before your energy disappears.",
+          image: "raw/level26-7x7-progress-hd.png",
+          bg: "#e3f3fb", accent: "#087ea4",
+          chips: ["7×7 challenge", "Plan the whole route"], tilt: "1deg", compact: true
+        },
+        {
+          eyebrow: "64 tiles · zero shortcuts",
+          headline: "8×8. Now it gets <span class='accent'>serious.</span>",
+          subhead: "More peaks. More paths. No room for lucky guesses.",
+          image: "raw/level36-8x8-progress-hd.png",
+          bg: "#ece8ff", accent: "#6847d9",
+          chips: ["8×8 board", "11 targets"], tilt: "-0.8deg", compact: true
+        },
+        {
+          eyebrow: "81 heights to read",
+          headline: "9×9. Master <span class='accent'>the mountain.</span>",
+          subhead: "Read eighty-one heights and find the smartest crossing.",
+          image: "raw/level46-9x9-hd.png",
+          bg: "#e3f6ef", accent: "#087f68",
+          chips: ["9×9 board", "13 targets"], tilt: "0.9deg", compact: true
+        },
+        {
+          eyebrow: "The storm is moving",
+          headline: "45 seconds. <span class='accent'>Go.</span>",
+          subhead: "Clear fresh terrain before the storm catches you.",
+          image: "raw/time-trial-hd.png",
+          bg: "#30205f", accent: "#fde68a",
+          chips: ["Fresh grid every run", "Beat your best"], tilt: "-1deg", dark: true
+        },
+        {
+          eyebrow: "A nudge at the right moment",
+          headline: "Stuck? Take one <span class='accent'>perfect step.</span>",
+          subhead: "Use a hint without giving away the whole puzzle.",
+          image: "raw/level38-8x8-hint-hd.png",
+          bg: "#fff1d9", accent: "#b76b00",
+          chips: ["Smart hints", "Keep the solve yours"], tilt: "0.8deg", compact: true
+        },
+        {
+          eyebrow: "The ultimate crossing",
+          headline: "Two oceans. One <span class='accent'>perfect route.</span>",
+          subhead: "The final 9×9 grid demands every trick you have learned.",
+          image: "raw/level50-9x9-progress-hd.png",
+          bg: "#f0e6ff", accent: "#7a3fd0",
+          chips: ["Final 9×9", "14 targets"], tilt: "-0.7deg", compact: true
+        }
+      ];
+
+      const params = new URLSearchParams(location.search);
+      const requested = Number(params.get("slide") || "1");
+      const index = Math.max(1, Math.min(slides.length, requested)) - 1;
+      const slide = slides[index];
+      const canvas = document.getElementById("canvas");
+
+      canvas.style.setProperty("--bg", slide.bg);
+      canvas.style.setProperty("--accent", slide.accent);
+      canvas.style.setProperty("--tilt", slide.tilt);
+      canvas.classList.toggle("dark", Boolean(slide.dark));
+      canvas.classList.toggle("compact", Boolean(slide.compact));
+
+      document.getElementById("counter").textContent = `${String(index + 1).padStart(2, "0")} / ${String(slides.length).padStart(2, "0")}`;
+      document.getElementById("eyebrow").textContent = slide.eyebrow;
+      document.getElementById("headline").innerHTML = slide.headline;
+      document.getElementById("subhead").textContent = slide.subhead;
+      document.getElementById("screen").src = slide.image;
+      document.getElementById("chips").innerHTML = slide.chips.map((chip) => `<span class="chip">${chip}</span>`).join("");
+
+      if (params.get("capture") === "2") {
+        document.documentElement.style.width = "1280px";
+        document.documentElement.style.height = "720px";
+        document.documentElement.style.overflow = "hidden";
+        document.body.style.width = "1280px";
+        document.body.style.height = "720px";
+        document.body.style.display = "block";
+        document.body.style.overflow = "hidden";
+        canvas.style.position = "absolute";
+        canvas.style.left = "0";
+        canvas.style.top = "0";
+        canvas.style.transform = "translateX(1280px) rotate(90deg) scale(0.6666667)";
+        canvas.style.transformOrigin = "top left";
+      }
+    </script>
+  </body>
+</html>

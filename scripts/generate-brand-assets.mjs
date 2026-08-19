@@ -113,4 +113,4 @@ save('adaptive-icon.png', 1024, true, 0.72, 143);
 save('splash-icon.png', 1024, true, 0.68, 164);
 save('favicon.png', 1024, false, 1, 0);
 
-console.log('Generated Continental Connect icon, adaptive icon, splash icon, and favicon.');
+console.log('Generated Two Oceans: Logic Puzzle icon, adaptive icon, splash icon, and favicon.');

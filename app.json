@@ -1,8 +1,8 @@
 {
   "expo": {
-    "name": "Continental Connect",
+    "name": "Two Oceans: Logic Puzzle",
     "slug": "continental-connect",
-    "version": "1.0.1",
+    "version": "1.2.1",
     "icon": "./assets/icon.png",
     "orientation": "portrait",
     "scheme": "continental-connect",
@@ -10,7 +10,7 @@
     "backgroundColor": "#F3F5F7",
     "android": {
       "package": "com.aditya.continentalconnect",
-      "versionCode": 6,
+      "versionCode": 10,
       "predictiveBackGestureEnabled": false,
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",

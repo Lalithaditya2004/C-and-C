@@ -1,10 +1,10 @@
-import { Compass, House, Settings2, ShoppingBag } from 'lucide-react-native';
+import { Clock3, Compass, House, Settings2, ShoppingBag } from 'lucide-react-native';
 import { Tabs } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { colors, fonts } from '@/theme';
 
-const icons = { index: House, levels: Compass, shop: ShoppingBag, settings: Settings2 };
+const icons = { index: House, levels: Compass, 'time-trial': Clock3, shop: ShoppingBag, settings: Settings2 };
 
 export default function TabsLayout() {
   const insets = useSafeAreaInsets();
@@ -41,6 +41,7 @@ export default function TabsLayout() {
     >
       <Tabs.Screen name="index" options={{ title: 'Home' }} />
       <Tabs.Screen name="levels" options={{ title: 'Levels' }} />
+      <Tabs.Screen name="time-trial" options={{ title: 'Trial' }} />
       <Tabs.Screen name="shop" options={{ title: 'Supplies' }} />
       <Tabs.Screen name="settings" options={{ title: 'Settings' }} />
     </Tabs>

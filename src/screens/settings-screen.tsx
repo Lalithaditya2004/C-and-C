@@ -1,4 +1,5 @@
-import { BookOpenCheck, ChevronRight, ExternalLink, Gauge, Globe2, RotateCcw, ShieldCheck, Smartphone, Volume2 } from 'lucide-react-native';
+import { BookOpenCheck, ChevronRight, ExternalLink, Gauge, Globe2, RotateCcw, ShieldCheck, Smartphone, Star, Volume2 } from 'lucide-react-native';
+import Constants from 'expo-constants';
 import { useRouter, type Href } from 'expo-router';
 import { useState } from 'react';
 import { Linking, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
@@ -19,8 +20,14 @@ const rows: { key: keyof GameSettings; title: string; body: string; Icon: typeof
 
 const links = [
   {
+    title: 'Rate the app',
+    body: 'Enjoying the expedition? Leave a Play Store rating',
+    url: 'https://play.google.com/store/apps/details?id=com.aditya.continentalconnect',
+    Icon: Star,
+  },
+  {
     title: 'Privacy Policy',
-    body: 'Learn how Continental Connect handles your data',
+    body: 'Learn how Two Oceans: Logic Puzzle handles your data',
     url: 'https://lalithaditya2004.github.io/C-C-privacy-policy/',
     Icon: ShieldCheck,
   },
@@ -36,6 +43,8 @@ export function SettingsScreen() {
   const router = useRouter();
   const { progress, dispatch } = useGameState();
   const [resetVisible, setResetVisible] = useState(false);
+  const appName = Constants.expoConfig?.name ?? 'Two Oceans: Logic Puzzle';
+  const appVersion = Constants.expoConfig?.version ?? '1.1.1';
 
   return (
     <ScreenShell>
@@ -72,8 +81,8 @@ export function SettingsScreen() {
         ))}
       </View>
       <View style={styles.about}>
-        <View><Text style={styles.aboutTitle}>Continental Connect</Text><Text style={styles.aboutBody}>Version 1.0.1 · 50 deterministic expeditions</Text></View>
-        <View style={styles.logo}><Text style={styles.logoText}>CC</Text></View>
+        <View><Text style={styles.aboutTitle}>{appName}</Text><Text style={styles.aboutBody}>Version {appVersion} · 50 deterministic expeditions</Text></View>
+        <View style={styles.logo}><Text style={styles.logoText}>2O</Text></View>
       </View>
       <Pressable accessibilityRole="button" onPress={() => setResetVisible(true)} style={({ pressed }) => [styles.reset, pressed && styles.pressed]}>
         <RotateCcw size={15} color={colors.danger} /><Text style={styles.resetText}>Reset local progress</Text>

@@ -7,19 +7,19 @@ import { terrainColor } from '@/game/engine';
 import { colors, fonts } from '@/theme';
 
 const pages = [
-  { title: 'Meet the colored sides', body: 'Blue(PACIFIC) marks the top and left sides. Green(ATLANTIC) marks the bottom and right sides. Here tiles are called continents.', kind: 'oceans' },
-  { title: 'Find a valid continent', body: '', kind: 'valid-target' },
-  { title: 'Ascending Order', body: 'A valid path is a path in which each next number must be the same or smaller.\n Right example: 8 → 7 → 7 → 4 → 2 works.\n Wrong example: 8 → 4 → 6. A jump from 4 to 6 does not.', kind: 'numbers' },
-  { title: 'Meet your marker', body: 'The dark outlined square is your marker. It starts on the top-left tile, beside a blue side. \n\n Using this marker you need to visit every valid continent in the grid.', kind: 'marker' },
-  { title: 'Use energy carefully', body: 'You will have energy in the game. Visit every valid continent without exhausting your energy using your marker. Moving to the same or a lower number costs 1 energy. Moving uphill costs 2.', kind: 'energy' },
+  { title: 'Meet the ocean edges', body: 'Blue marks the Pacific edges at the top and left. Green marks the Atlantic edges at the bottom and right. Your goal is to find tiles where water can flow to both oceans.', kind: 'oceans' },
+  { title: 'Find a two-ocean tile', body: '', kind: 'valid-target' },
+  { title: 'Descending Order', body: 'In a descending path, each next number must be the same or smaller.\n\n8 → 7 → 7 → 4 → 2 works.\n\n8 → 4 → 6 does not work because the path rises from 4 to 6.', kind: 'numbers' },
+  { title: 'Meet your marker', body: 'The dark outlined square is your marker. It starts on the top-left tile beside a blue edge. Move it to every highlighted continent.', kind: 'marker' },
+  { title: 'Use energy carefully', body: 'Visit every highlighted continent before your energy runs out. Moving to the same or a lower number costs 1 energy. Moving uphill costs 2.', kind: 'energy' },
   { title: 'Your two-part mission', body: 'These are the only two things you need to remember.', kind: 'mission' },
 ] as const;
 
 const validTargetSteps = [
-  'Let gold circle be any tile eg: Number 7 in the center.',
-  'Blue path: 7 → 7 → 4. The sequence goes down (Ascending Order).',
-  'Green path: 7 → 5 → 3. The sequence goes down (Ascending Order).',
-  'It is valid because a there exists 2 ascending order paths that reaches both colors (PACIFIC and ATLANTIC).',
+  'Start with the gold-circled tile numbered 7.',
+  'Pacific path: 7 → 7 → 4. The water reaches a blue edge.',
+  'Atlantic path: 7 → 5 → 3. The water reaches a green edge.',
+  'Because both descending paths exist, this tile is a valid continent.',
 ];
 
 type TutorialModalProps = {

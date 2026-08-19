@@ -32,7 +32,6 @@ export function ShopScreen() {
   const ownedMarkers = useMemo(() => new Set(progress.ownedMarkers), [progress.ownedMarkers]);
   const ownedThemes = useMemo(() => new Set(progress.ownedThemes), [progress.ownedThemes]);
   const ownedTilePalettes = useMemo(() => new Set(progress.ownedTilePalettes), [progress.ownedTilePalettes]);
-  const [pendingHint, setPendingHint] = useState<HintKind>('survey');
 
   useEffect(() => {
     const total = catalogTab === 'markers' ? markerCatalog.length : catalogTab === 'themes' ? themeCatalog.length : tilePaletteCatalog.length;
@@ -64,8 +63,8 @@ export function ShopScreen() {
     dispatch({ type: 'watch-diamond-ad' });
     setNotice({
       kind: 'diamonds',
-      title: completesStreak ? `${DIAMOND_AD_REWARD} diamond earned!` : 'Ad complete',
-      body: completesStreak ? `Your ${DIAMOND_ADS_REQUIRED}-ad streak is complete. Spend the diamond on premium supplies.` : `${progress.adProgress + 1} of ${DIAMOND_ADS_REQUIRED} ads complete. Finish the streak to earn ${DIAMOND_AD_REWARD} diamond.`,
+      title: completesStreak ? `${DIAMOND_AD_REWARD} diamonds earned!` : 'Ad complete',
+      body: completesStreak ? `Your ${DIAMOND_ADS_REQUIRED}-ad streak is complete. ${DIAMOND_AD_REWARD} diamonds were added to your balance.` : `${progress.adProgress + 1} of ${DIAMOND_ADS_REQUIRED} ads complete. Finish the streak to earn ${DIAMOND_AD_REWARD} diamonds.`,
     });
   };
 
@@ -78,19 +77,8 @@ export function ShopScreen() {
     setNotice({ kind: 'heart', title: '1 heart restored!', body: 'Your expedition supply increased by one heart.' });
   };
 
-  const watchHintAd = (hint: HintKind) => {
-    const progressKey = hint === 'survey' ? 'surveyAdProgress' : 'trailAdProgress';
-    const completesStreak = progress[progressKey] === hintProducts[hint].adsRequired - 1;
-    dispatch({ type: 'watch-hint-ad', hint });
-    setNotice({
-      kind: 'hint',
-      title: completesStreak ? `${hintProducts[hint].name} added` : 'Ad complete',
-      body: completesStreak ? 'One hint has been added to your field kit.' : `${progress[progressKey] + 1} of ${hintProducts[hint].adsRequired} ads complete.`,
-    });
-  };
   const diamondAd = useRewardedAction(adUnits.diamonds, watchDiamondAd, { preload: false });
   const heartAd = useRewardedAction(adUnits.hearts, watchHeartAd, { preload: false });
-  const hintAd = useRewardedAction(adUnits.coins, () => watchHintAd(pendingHint), { preload: false });
 
   const buyHint = (hint: HintKind) => {
     const price = hintProducts[hint].diamondPrice;
@@ -98,7 +86,7 @@ export function ShopScreen() {
       setNotice({
         kind: 'diamonds',
         title: 'Not enough diamonds',
-        body: `Each diamond requires ${DIAMOND_ADS_REQUIRED} rewarded ads. Complete a diamond streak, then try again.`,
+        body: `Complete the ${DIAMOND_ADS_REQUIRED}-ad streak to earn ${DIAMOND_AD_REWARD} diamonds, then try again.`,
       });
       return;
     }
@@ -112,7 +100,7 @@ export function ShopScreen() {
       return;
     }
     if (progress[marker.currency] < marker.price) {
-      setNotice({ kind: marker.currency, title: `Not enough ${marker.currency}`, body: marker.currency === 'coins' ? 'Complete more levels or tap the coin counter for a rewarded-ad bonus.' : `Each diamond requires ${DIAMOND_ADS_REQUIRED} rewarded ads.` });
+      setNotice({ kind: marker.currency, title: `Not enough ${marker.currency}`, body: marker.currency === 'coins' ? 'Complete more levels or tap the coin counter for a rewarded-ad bonus.' : `Complete the ${DIAMOND_ADS_REQUIRED}-ad streak to earn ${DIAMOND_AD_REWARD} diamonds.` });
       return;
     }
     dispatch({ type: 'buy-marker', marker: marker.id });
@@ -124,7 +112,7 @@ export function ShopScreen() {
       return;
     }
     if (progress.diamonds < theme.price) {
-      setNotice({ kind: 'diamonds', title: 'Not enough diamonds', body: `Themes are premium-only. Each diamond requires ${DIAMOND_ADS_REQUIRED} rewarded ads.` });
+      setNotice({ kind: 'diamonds', title: 'Not enough diamonds', body: `Themes are premium-only. Complete the ${DIAMOND_ADS_REQUIRED}-ad streak to earn ${DIAMOND_AD_REWARD} diamonds.` });
       return;
     }
     dispatch({ type: 'buy-theme', theme: theme.id });
@@ -136,7 +124,7 @@ export function ShopScreen() {
       return;
     }
     if (progress.diamonds < palette.price) {
-      setNotice({ kind: 'diamonds', title: 'Not enough diamonds', body: `Tile palettes are premium-only. Each diamond requires ${DIAMOND_ADS_REQUIRED} rewarded ads.` });
+      setNotice({ kind: 'diamonds', title: 'Not enough diamonds', body: `Tile palettes are premium-only. Complete the ${DIAMOND_ADS_REQUIRED}-ad streak to earn ${DIAMOND_AD_REWARD} diamonds.` });
       return;
     }
     dispatch({ type: 'buy-tile-palette', palette: palette.id });
@@ -153,11 +141,11 @@ export function ShopScreen() {
           tint={colors.diamond}
           background="#E8F6FD"
           eyebrow={`${DIAMOND_ADS_REQUIRED}-AD STREAK`}
-          title={`Earn ${DIAMOND_AD_REWARD} diamond`}
-          body="Five completed ads always equal one diamond."
+          title={`Earn ${DIAMOND_AD_REWARD} diamonds`}
+          body="Complete all five ads to receive the five-diamond reward."
           progress={progress.adProgress}
           onPress={diamondAd.showAd}
-          accessibilityLabel="Watch one rewarded ad toward one diamond"
+          accessibilityLabel={`Watch one rewarded ad toward ${DIAMOND_AD_REWARD} diamonds`}
         />
         <RewardCard
           Icon={Heart}
@@ -176,8 +164,8 @@ export function ShopScreen() {
         <Text style={styles.shopTitle}>Choose the help you need</Text>
       </View>
 
-      <HintSupplyCard kind="survey" count={progress.surveyHints} adProgress={progress.surveyAdProgress} onWatchAd={() => { setPendingHint('survey'); hintAd.showAd(); }} onBuy={buyHint} />
-      <HintSupplyCard kind="trail" count={progress.trailHints} adProgress={progress.trailAdProgress} onWatchAd={() => { setPendingHint('trail'); hintAd.showAd(); }} onBuy={buyHint} />
+      <HintSupplyCard kind="survey" count={progress.surveyHints} onBuy={buyHint} />
+      <HintSupplyCard kind="trail" count={progress.trailHints} onBuy={buyHint} />
 
       <NativeAdCard unitId={adUnits.suppliesNative} loadDelay={450} />
 
@@ -247,7 +235,7 @@ function RewardCard({ Icon, tint, background, eyebrow, title, body, progress, on
   );
 }
 
-function HintSupplyCard({ kind, count, adProgress, onWatchAd, onBuy }: { kind: HintKind; count: number; adProgress: number; onWatchAd: () => void; onBuy: (kind: HintKind) => void }) {
+function HintSupplyCard({ kind, count, onBuy }: { kind: HintKind; count: number; onBuy: (kind: HintKind) => void }) {
   const product = hintProducts[kind];
   const Icon = kind === 'survey' ? Target : Footprints;
   const tint = kind === 'survey' ? colors.gold : colors.purple;
@@ -258,11 +246,6 @@ function HintSupplyCard({ kind, count, adProgress, onWatchAd, onBuy }: { kind: H
         <View style={styles.hintCopy}><Text style={styles.hintName}>{product.name}</Text><Text style={styles.hintBody}>{product.body}</Text></View>
         <View style={[styles.inventoryPill, { backgroundColor: `${tint}16` }]}><Text style={[styles.inventoryNumber, { color: tint }]}>{count}</Text><Text style={[styles.inventoryText, { color: tint }]}>READY</Text></View>
       </View>
-      <Pressable accessibilityRole="button" accessibilityLabel={`Watch ad ${adProgress + 1} of ${product.adsRequired} for one ${product.name}`} onPress={onWatchAd} style={({ pressed }) => [styles.hintAdButton, { backgroundColor: tint }, pressed && styles.pressed]}>
-        <View style={styles.hintAdIcon}><Play size={15} color={tint} fill={tint} /></View>
-        <View style={styles.hintAdCopy}><Text style={styles.hintAdTitle}>Watch ad {adProgress + 1} of {product.adsRequired}</Text><Text style={styles.hintAdBody}>{product.adsRequired} completed ads earn one hint</Text></View>
-        <View style={styles.hintRewardPill}><Text style={[styles.hintRewardText, { color: tint }]}>{adProgress}/{product.adsRequired}</Text></View>
-      </Pressable>
       <HintPurchaseButton eyebrow="PREMIUM PRICE" value={`${product.diamondPrice} diamond${product.diamondPrice === 1 ? '' : 's'}`} reward="+1 hint" Icon={Diamond} tint={colors.diamond} onPress={() => onBuy(kind)} />
     </View>
   );
@@ -348,20 +331,11 @@ const styles = StyleSheet.create({
   inventoryPill: { minWidth: 48, minHeight: 48, paddingHorizontal: 8, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
   inventoryNumber: { fontFamily: fonts.bold, fontSize: 16, fontVariant: ['tabular-nums'] },
   inventoryText: { fontFamily: fonts.bold, fontSize: 6, letterSpacing: 0.8 },
-  hintAdButton: { minHeight: 54, paddingHorizontal: 10, borderRadius: 18, flexDirection: 'row', alignItems: 'center', gap: 10 },
-  hintAdIcon: { width: 34, height: 34, borderRadius: 12, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.white },
-  hintAdCopy: { flex: 1 },
-  hintAdTitle: { color: colors.white, fontFamily: fonts.bold, fontSize: 11 },
-  hintAdBody: { color: 'rgba(255,255,255,0.78)', fontFamily: fonts.medium, fontSize: 7, paddingTop: 2 },
-  hintRewardPill: { minWidth: 42, height: 30, paddingHorizontal: 9, borderRadius: 15, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.white },
-  hintRewardText: { fontFamily: fonts.bold, fontSize: 11 },
-  hintPurchaseRow: { flexDirection: 'row', gap: 9 },
-  hintPurchase: { flex: 1, minHeight: 92, padding: 11, borderRadius: 18, borderCurve: 'continuous', backgroundColor: '#F5F6F8', borderWidth: 1, borderColor: '#E5E7EB' },
+  hintPurchase: { width: '100%', minHeight: 92, padding: 11, borderRadius: 18, borderCurve: 'continuous', backgroundColor: '#F5F6F8', borderWidth: 1, borderColor: '#E5E7EB' },
   purchaseIcon: { width: 31, height: 31, borderRadius: 11, alignItems: 'center', justifyContent: 'center' },
   purchaseEyebrow: { fontFamily: fonts.bold, fontSize: 6, letterSpacing: 0.8, paddingTop: 8 },
   purchaseValue: { color: colors.ink, fontFamily: fonts.bold, fontSize: 11, paddingTop: 2 },
   purchaseReward: { color: colors.muted, fontFamily: fonts.medium, fontSize: 8, paddingTop: 2 },
-  demoNote: { color: colors.faint, fontFamily: fonts.medium, fontSize: 8, textAlign: 'center' },
   coinPill: { height: 32, borderRadius: 16, paddingHorizontal: 10, flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: colors.white },
   coinValue: { color: colors.ink, fontFamily: fonts.semiBold, fontSize: 11 },
   catalogTabs: { height: 48, flexDirection: 'row', padding: 4, gap: 4, borderRadius: 24, backgroundColor: 'rgba(255,255,255,0.64)' },

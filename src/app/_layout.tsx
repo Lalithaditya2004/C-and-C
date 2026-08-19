@@ -42,6 +42,7 @@ export default function RootLayout() {
         <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background }, animation: 'fade' }}>
           <Stack.Screen name="(tabs)" />
           <Stack.Screen name="game/[level]" options={{ gestureEnabled: false, animation: 'fade' }} />
+          <Stack.Screen name="time-trial-play" options={{ gestureEnabled: false, animation: 'fade' }} />
           <Stack.Screen name="how-to-play" options={{ headerShown: true, title: 'How to Play', headerBackButtonDisplayMode: 'minimal', headerShadowVisible: false, contentStyle: { backgroundColor: colors.background } }} />
         </Stack>
       </GameStateProvider>

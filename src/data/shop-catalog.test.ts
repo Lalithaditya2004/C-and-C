@@ -14,10 +14,9 @@ import {
 } from './shop-catalog';
 
 describe('scarcity economy contract', () => {
-  it('enforces exactly five verified ads per diamond', () => {
+  it('awards five diamonds only at the end of a five-ad streak', () => {
     expect(DIAMOND_ADS_REQUIRED).toBe(5);
-    expect(DIAMOND_AD_REWARD).toBe(1);
-    expect(DIAMOND_ADS_REQUIRED / DIAMOND_AD_REWARD).toBe(5);
+    expect(DIAMOND_AD_REWARD).toBe(5);
   });
 
   it('defines the exact slow coin drip for all 50 levels', () => {
@@ -51,10 +50,23 @@ describe('scarcity economy contract', () => {
     expect(markerCatalog.slice(0, -EXOTIC_MARKER_COUNT).every((marker) => marker.currency === 'coins')).toBe(true);
   });
 
-  it('makes every direct hint ad path equal its diamond value', () => {
+  it('prices both stored hints at one diamond with no Supplies ad path', () => {
     for (const product of Object.values(hintProducts)) {
-      expect(product.adsRequired).toBe(product.diamondPrice * DIAMOND_ADS_REQUIRED);
+      expect(product.diamondPrice).toBe(1);
+      expect('adsRequired' in product).toBe(false);
     }
+  });
+
+  it('scales every paid diamond cosmetic by five while keeping free defaults', () => {
+    const diamondCosmetics = [
+      ...markerCatalog.filter((item) => item.currency === 'diamonds'),
+      ...themeCatalog,
+      ...tilePaletteCatalog,
+    ];
+    expect(diamondCosmetics.filter((item) => item.price > 0).every((item) => item.price % 5 === 0)).toBe(true);
+    expect(themeCatalog.at(-1)?.price).toBe(90);
+    expect(tilePaletteCatalog.at(-1)?.price).toBe(70);
+    expect(markerCatalog.at(-1)?.price).toBe(60);
   });
 
   it('requires at least ten coin ads for the cheapest paid standard marker', () => {

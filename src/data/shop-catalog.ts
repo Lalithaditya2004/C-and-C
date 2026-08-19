@@ -1,6 +1,6 @@
 export const COIN_AD_REWARD = 8;
 export const DIAMOND_ADS_REQUIRED = 5;
-export const DIAMOND_AD_REWARD = 1;
+export const DIAMOND_AD_REWARD = 5;
 export const EXOTIC_MARKER_COUNT = 10;
 
 export type EconomyCurrency = 'coins' | 'diamonds';
@@ -66,7 +66,7 @@ function markerOffer(index: number): { price: number; currency: EconomyCurrency;
   if (index < 21) return { price: 200 + (index - 11) * 20, currency: 'coins', tier: 'standard' };
   if (index < 31) return { price: 450 + (index - 21) * 35, currency: 'coins', tier: 'standard' };
   if (index < 40) return { price: 900 + (index - 31) * 75, currency: 'coins', tier: 'standard' };
-  const exoticPrices = [3, 3, 4, 4, 5, 6, 7, 8, 10, 12] as const;
+  const exoticPrices = [15, 15, 20, 20, 25, 30, 35, 40, 50, 60] as const;
   return { price: exoticPrices[index - 40], currency: 'diamonds', tier: 'exotic' };
 }
 
@@ -115,7 +115,7 @@ const themeSeeds = [
 
 export type ThemeStyle = (typeof themeSeeds)[number]['id'];
 
-const themeDiamondPrices = [0, 2, 2, 3, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 11, 12, 13, 14, 16, 18] as const;
+const themeDiamondPrices = [0, 10, 10, 15, 15, 15, 20, 20, 25, 25, 30, 30, 35, 35, 40, 40, 45, 45, 50, 55, 60, 65, 70, 80, 90] as const;
 
 export const themeCatalog = themeSeeds.map((theme, index) => ({ ...theme, price: themeDiamondPrices[index], currency: 'diamonds' as const }));
 
@@ -139,7 +139,7 @@ const tilePaletteSeeds = [
 
 export type TilePaletteStyle = (typeof tilePaletteSeeds)[number]['id'];
 
-const tilePaletteDiamondPrices = [0, 2, 2, 3, 3, 4, 4, 5, 5, 6, 7, 8, 9, 11, 14] as const;
+const tilePaletteDiamondPrices = [0, 10, 10, 15, 15, 20, 20, 25, 25, 30, 35, 40, 45, 55, 70] as const;
 
 export const tilePaletteCatalog = tilePaletteSeeds.map((palette, index) => ({ ...palette, price: tilePaletteDiamondPrices[index], currency: 'diamonds' as const }));
 
@@ -167,14 +167,12 @@ export const hintProducts = {
     shortName: 'Survey',
     body: 'Reveals the next continent in the optimal visit order.',
     diamondPrice: 1,
-    adsRequired: 5,
   },
   trail: {
     name: 'Trail Step',
     shortName: 'Step',
     body: 'Moves the marker one tile along the perfect route.',
-    diamondPrice: 2,
-    adsRequired: 10,
+    diamondPrice: 1,
   },
 } as const;
 

@@ -1,4 +1,4 @@
-import { CheckCircle2, Clock3, Coins, Diamond, Footprints, MapPin, MousePointer2, Play, Target, TrendingDown, TrendingUp } from 'lucide-react-native';
+import { CheckCircle2, Clock3, Diamond, Footprints, MapPin, MousePointer2, Play, Target, TrendingDown, TrendingUp } from 'lucide-react-native';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { OceanEdgeLabels, TargetPathExample, type TargetPathOrientation } from '@/components/target-path-example';
@@ -34,7 +34,7 @@ export function HowToPlayScreen() {
 
       <View style={styles.edgeCard}><OceanBoard /></View>
 
-      <GuideSection number="03" title="What makes a continent valid?" body="Take a continent and follow neighboring tiles. If there exists 2 ascending order (same-or-smaller number) paths in which one can reach blue(PACIFIC) and another can reach green(ATLANTIC), then the continent is valid." />
+      <GuideSection number="03" title="What makes a continent valid?" body="A continent is valid when it has two descending paths: one to a blue Pacific edge and one to a green Atlantic edge. Along each path, every next number must stay the same or get smaller." />
 
       <FlowPrimer />
 
@@ -64,8 +64,8 @@ export function HowToPlayScreen() {
       </View>
 
       <View style={styles.hintSupplyNote}>
-        <View style={styles.hintSupplyIcons}><Play size={15} color={colors.purple} /><Coins size={15} color={colors.coin} /><Diamond size={15} color={colors.diamond} /></View>
-        <View style={styles.tipCopy}><Text style={styles.tipTitle}>Refill hints in Supplies</Text><Text style={styles.tipBody}>Watch an ad for one hint, or buy bundles with coins or diamonds.</Text></View>
+        <View style={styles.hintSupplyIcons}><Play size={15} color={colors.purple} /><Diamond size={15} color={colors.diamond} /></View>
+        <View style={styles.tipCopy}><Text style={styles.tipTitle}>Refill hints when needed</Text><Text style={styles.tipBody}>Buy hints for 1 diamond in Supplies. If one runs out during a level, watch 1 ad to use it immediately.</Text></View>
       </View>
 
       <View style={styles.missionCard}>
@@ -109,7 +109,7 @@ function FlowPrimer() {
   return (
     <View style={styles.flowPrimer}>
       <Text style={styles.flowEyebrow}>READ A WATER PATH</Text>
-      <Text style={styles.flowTitle}>Follow a same-or-smaller sequence.</Text>
+      <Text style={styles.flowTitle}>Follow a descending sequence.</Text>
       <Text style={styles.flowBody}>Start at the gold continent. Each next tile toward a colored side must have the same number or a smaller number:</Text>
       <View style={styles.flowRoute}>
         <View style={[styles.flowOceanDot, { backgroundColor: colors.pacific }]} />

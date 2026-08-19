@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Two Oceans high-resolution capture</title>
+    <style>
+      * { box-sizing: border-box; }
+      html, body {
+        width: 1280px;
+        height: 720px;
+        margin: 0;
+        overflow: hidden;
+        background: #eef1f4;
+      }
+      iframe {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 432px;
+        height: 768px;
+        border: 0;
+        transform: translateX(1280px) rotate(90deg) scale(1.6666667);
+        transform-origin: left top;
+        background: #eef1f4;
+      }
+    </style>
+  </head>
+  <body>
+    <iframe id="app" title="Two Oceans gameplay capture"></iframe>
+    <script>
+      const params = new URLSearchParams(location.search);
+      const route = params.get("route") || "/";
+      document.getElementById("app").src = `http://localhost:8082${route.startsWith("/") ? route : `/${route}`}`;
+    </script>
+  </body>
+</html>
